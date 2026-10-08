@@ -1,9 +1,8 @@
 import "./App.css";
 import { Routes, Route } from "react-router-dom";
-
 import Layout from "./Ex-React-Lab/Layout";
+import Home from "./Ex-React-Lab/Home";
 import Product from "./Ex-React-Lab/Product";
-import Moviecard from "./Ex-React-Lab/Moviecard";
 import Crud from "./Ex-React-Lab/Crud";
 import Studentcruddetails from "./Ex-React-Lab/Studentcruddetails";
 import Electronics from "./Ex-React-Lab/Electronics";
@@ -12,38 +11,37 @@ import FoodDetails from "./Ex-React-Lab/FoodDetails";
 import Electronicsdetails from "./Ex-React-Lab/Electronicsdetails";
 import ProtectedRoute from "./Ex-React-Lab/ProtectedRoute";
 import Signup from "./Ex-React-Lab/Signup";
+import Vehicle from "./Ex-React-Lab/Vehicle";
+import VehicleDetails from "./Ex-React-Lab/VehicleDetails";
+import Admin from "./Ex-React-Lab/Admin";
 
 function App() {
   return (
     <Routes>
-
       {/* =========================
-          PUBLIC PAGES
+          PUBLIC SIGNUP PAGE
       ========================= */}
 
       <Route path="/Signup" element={<Signup />} />
 
-
       {/* =========================
-          FIRST PAGE - PUBLIC
+          PUBLIC HOME PAGE
       ========================= */}
 
       <Route path="/" element={<Layout />}>
-        <Route index element={<Product />} />
-
+        <Route index element={<Home />} />
         {/* =========================
             PROTECTED PAGES
         ========================= */}
-
         <Route
-          path="Moviecard"
+          path="Products"
           element={
             <ProtectedRoute>
-              <Moviecard />
+              <Product />
             </ProtectedRoute>
           }
         />
-
+        
         <Route
           path="Crud"
           element={
@@ -52,7 +50,14 @@ function App() {
             </ProtectedRoute>
           }
         />
-
+        <Route
+          path="Vehicle"
+          element={
+            <ProtectedRoute>
+              <Vehicle />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="StudentDetails/:id"
           element={
@@ -61,6 +66,16 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="VehicleDetails/:id"
+          element={
+            <ProtectedRoute>
+              <VehicleDetails />
+            </ProtectedRoute>
+          }
+        />
+
+<Route path="/Admin" element={<Admin />} />
 
         <Route
           path="Electronics"
@@ -70,7 +85,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="ElectronicsDetails/:id"
           element={
@@ -79,7 +93,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="Food"
           element={
@@ -88,7 +101,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="FoodDetails/:id"
           element={
@@ -97,14 +109,7 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        <Route
-          path="Product"
-          element={<Product />}
-        />
-
       </Route>
-
     </Routes>
   );
 }
