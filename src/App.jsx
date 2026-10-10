@@ -14,6 +14,7 @@ import Signup from "./Ex-React-Lab/Signup";
 import Vehicle from "./Ex-React-Lab/Vehicle";
 import VehicleDetails from "./Ex-React-Lab/VehicleDetails";
 import Admin from "./Ex-React-Lab/Admin";
+import Community from "./Ex-React-Lab/Community";
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
 
       <Route path="/" element={<Layout />}>
         <Route index element={<Home />} />
+        <Route path="Community" element={<Community />} />
         {/* =========================
             PROTECTED PAGES
         ========================= */}

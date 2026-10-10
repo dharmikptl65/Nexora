@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 
@@ -5,796 +6,489 @@ function ElectronicsDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const apiurl = "https://dummyjson.com/products/" + id;
-
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [imageIndex, setImageIndex] = useState(0);
+  const [imageError, setImageError] = useState(false);
 
-  useEffect(() => {
+  const apiurl = "https://dummyjson.com/products/" + id;
+
+  // FETCH PRODUCT DETAILS
+  const fetchProduct = () => {
+    setLoading(true);
+    setError("");
+    setProduct(null);
+    setImageIndex(0);
+    setImageError(false);
+
     fetch(apiurl)
-      .then((res) => res.json())
       .then((res) => {
-        console.log("Electronics Details =", res);
-        setProduct(res);
-        setLoading(false);
+        if (!res.ok) {
+          throw new Error(
+            res.status === 404
+              ? "Product not found."
+              : "Unable to load product details. Please try again."
+          );
+        }
+
+        return res.json();
       })
-      .catch((error) => {
-        console.log("Error =", error);
+      .then((result) => {
+        if (!result || !result.id || !result.title) {
+          throw new Error("Product information is unavailable.");
+        }
+
+        setProduct(result);
+      })
+      .catch((err) => {
+        setError(err.message || "Something went wrong.");
+      })
+      .finally(() => {
         setLoading(false);
       });
+  };
+
+  useEffect(() => {
+    fetchProduct();
   }, [id]);
 
-  return (
-    <>
-      {/* =========================================================
-          PAGE
-      ========================================================= */}
-      <div
-        style={{
-          background: "#F7F8FC",
-          minHeight: "100vh",
-          padding: "65px 0",
-        }}
-      >
-        <div className="container">
-          {/* =====================================================
-              TOP HEADER
-          ===================================================== */}
-          <div className="row align-items-end mb-4">
-            <div className="col-12 col-lg-8">
-              <div
-                className="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill mb-3"
-                style={{
-                  background: "#EEF4FF",
-                  color: "#2563EB",
-                  fontSize: "11px",
-                  fontWeight: "800",
-                  letterSpacing: "1.7px",
-                }}
-              >
-                <i className="fa-solid fa-laptop"></i>
-                NEXORA / PRODUCT DETAILS
-              </div>
+  // DELETE PRODUCT
+  const handleDelete = () => {
+    if (!product || deleting) return;
 
-              <h1
-                className="fw-bold mb-2"
-                style={{
-                  color: "#111827",
-                  fontSize: "clamp(34px, 5vw, 55px)",
-                  letterSpacing: "-1.5px",
-                }}
-              >
-                Product
-                <span
-                  style={{
-                    marginLeft: "10px",
-                    background:
-                      "linear-gradient(135deg, #2563EB 0%, #4F46E5 55%, #7C3AED 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                  }}
-                >
-                  Details.
-                </span>
+    const confirmed = window.confirm(
+      "Are you sure you want to delete " + product.title + "?"
+    );
+
+    if (!confirmed) return;
+
+    setDeleting(true);
+    setDeleteError("");
+    setSuccess("");
+
+    fetch(apiurl, {
+      method: "DELETE",
+    })
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Unable to delete product. Please try again.");
+        }
+
+        return res.json();
+      })
+      .then((result) => {
+        if (result.isDeleted === false) {
+          throw new Error("The product could not be deleted.");
+        }
+
+        setSuccess("Delete request completed successfully.");
+
+        // DummyJSON simulates deletion; it does not permanently
+        // remove the product from its original database.
+        navigate("/Electronics", {
+          state: {
+            message:
+              "Delete request completed. DummyJSON is a demo API, so the product may appear again after refreshing.",
+          },
+        });
+      })
+      .catch((err) => {
+        setDeleteError(err.message || "Unable to delete product.");
+      })
+      .finally(() => {
+        setDeleting(false);
+      });
+  };
+
+  // PRODUCT IMAGE
+  const images =
+    product && Array.isArray(product.images) && product.images.length > 0
+      ? product.images
+      : product && product.thumbnail
+        ? [product.thumbnail]
+        : [];
+
+  const currentImage = images[imageIndex] || product?.thumbnail;
+
+  return (
+    <div className="bg-light min-vh-100">
+      {/* PAGE HEADER */}
+      <section className="bg-white border-bottom">
+        <div className="container py-5">
+          <div className="row align-items-center g-4">
+            <div className="col-12 col-lg-8">
+              <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-3">
+                <i className="fa-solid fa-laptop me-2"></i>
+                NEXORA / PRODUCT DETAILS
+              </span>
+
+              <h1 className="display-4 fw-bold mb-3">
+                Product <span className="text-primary">Details.</span>
               </h1>
 
-              <p
-                className="mb-0"
-                style={{
-                  color: "#6B7280",
-                  lineHeight: "1.7",
-                  maxWidth: "600px",
-                }}
-              >
-                Explore complete product information, pricing, availability and
+              <p className="lead text-secondary mb-0">
+                Explore product information, pricing, availability and
                 specifications.
               </p>
             </div>
 
-            <div className="col-12 col-lg-4 mt-3 mt-lg-0 text-lg-end">
+            <div className="col-12 col-lg-4 text-lg-end">
               <Link
                 to="/Electronics"
-                className="btn rounded-pill px-4 py-2"
-                style={{
-                  background: "#FFFFFF",
-                  border: "1px solid #E5E7EB",
-                  color: "#374151",
-                  fontSize: "13px",
-                  fontWeight: "600",
-                }}
+                className="btn btn-outline-dark rounded-pill px-4 py-2"
               >
                 <i className="fa-solid fa-arrow-left me-2"></i>
                 Back to Collection
               </Link>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* =====================================================
-              LOADING
-          ===================================================== */}
-          {loading ? (
-            <div
-              className="rounded-4 overflow-hidden"
-              style={{
-                background: "#FFFFFF",
-                border: "1px solid #E5E7EB",
-                boxShadow: "0 12px 40px rgba(15,23,42,.06)",
-              }}
-            >
+      <main className="container py-5">
+        {/* LOADING */}
+        {loading && (
+          <div className="card border-0 shadow-sm">
+            <div className="card-body text-center py-5">
+              <div className="spinner-border text-primary" role="status">
+                <span className="visually-hidden">Loading...</span>
+              </div>
+              <p className="text-secondary mt-3 mb-0">
+                Loading product details...
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* API ERROR */}
+        {!loading && error && (
+          <div className="card border-0 shadow-sm">
+            <div className="card-body text-center p-4 p-md-5">
+              <i className="fa-solid fa-triangle-exclamation text-danger fs-1 mb-3"></i>
+
+              <h3 className="fw-bold">Unable to Load Product</h3>
+
+              <p className="text-secondary">{error}</p>
+
+              <div className="d-flex flex-wrap justify-content-center gap-2">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={fetchProduct}
+                >
+                  <i className="fa-solid fa-rotate-right me-2"></i>
+                  Try Again
+                </button>
+
+                <Link to="/Electronics" className="btn btn-outline-secondary">
+                  Back to Electronics
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* PRODUCT DETAILS */}
+        {!loading && !error && product && (
+          <>
+            {success && (
+              <div className="alert alert-success" role="alert">
+                {success}
+              </div>
+            )}
+
+            {deleteError && (
+              <div className="alert alert-danger" role="alert">
+                <i className="fa-solid fa-circle-exclamation me-2"></i>
+                {deleteError}
+              </div>
+            )}
+
+            <div className="card border-0 shadow-sm overflow-hidden">
               <div className="row g-0">
-                {/* IMAGE SKELETON */}
+                {/* PRODUCT IMAGE */}
                 <div className="col-12 col-lg-5">
-                  <div
-                    className="placeholder-glow bg-light"
-                    style={{
-                      minHeight: "500px",
-                    }}
-                  >
-                    <span className="placeholder w-100 h-100"></span>
+                  <div className="bg-white h-100 p-3 p-md-4">
+                    <div className="bg-light rounded-4 d-flex align-items-center justify-content-center p-3">
+                      {!imageError && currentImage ? (
+                        <img
+                          src={currentImage}
+                          alt={product.title}
+                          className="img-fluid"
+                          style={{
+                            height: "380px",
+                            width: "100%",
+                            objectFit: "contain",
+                          }}
+                          onError={() => setImageError(true)}
+                        />
+                      ) : (
+                        <div
+                          className="d-flex flex-column align-items-center justify-content-center text-secondary"
+                          style={{ height: "380px" }}
+                        >
+                          <i className="fa-solid fa-image fs-1 mb-3"></i>
+                          <span>Image unavailable</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {images.length > 1 && (
+                      <div className="d-flex flex-wrap gap-2 mt-3">
+                        {images.map((img, index) => (
+                          <button
+                            type="button"
+                            key={img + index}
+                            className={`btn border p-1 ${
+                              imageIndex === index
+                                ? "border-primary border-2"
+                                : "border-secondary-subtle"
+                            }`}
+                            onClick={() => {
+                              setImageIndex(index);
+                              setImageError(false);
+                            }}
+                            aria-label={"Show product image " + (index + 1)}
+                          >
+                            <img
+                              src={img}
+                              alt=""
+                              style={{
+                                width: "55px",
+                                height: "55px",
+                                objectFit: "contain",
+                              }}
+                              onError={(e) => {
+                                e.currentTarget.style.visibility = "hidden";
+                              }}
+                            />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="mt-3">
+                      <span className="badge bg-primary-subtle text-primary text-wrap">
+                        {product.category}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                {/* DETAILS SKELETON */}
+                {/* PRODUCT INFORMATION */}
                 <div className="col-12 col-lg-7">
-                  <div className="p-4 p-md-5">
-                    <h2 className="placeholder-glow mb-3">
-                      <span className="placeholder col-9"></span>
+                  <div className="card-body p-4 p-md-5">
+                    <span className="text-secondary small fw-bold">
+                      PRODUCT INFORMATION
+                    </span>
+
+                    <h2 className="display-6 fw-bold mt-2 mb-3">
+                      {product.title}
                     </h2>
 
-                    <p className="placeholder-glow mb-4">
-                      <span className="placeholder col-4"></span>
+                    <p className="text-secondary">
+                      Brand: <strong className="text-dark">{product.brand || "N/A"}</strong>
                     </p>
 
-                    <p className="placeholder-glow mb-3">
-                      <span className="placeholder col-7"></span>
-                    </p>
+                    <div className="d-flex flex-wrap gap-2 mb-4">
+                      <span className="badge text-bg-warning p-2">
+                        <i className="fa-solid fa-star me-2"></i>
+                        {product.rating ?? "N/A"} Rating
+                      </span>
 
-                    <h3 className="placeholder-glow mb-4">
-                      <span className="placeholder col-3"></span>
-                    </h3>
-
-                    <p className="placeholder-glow">
-                      <span className="placeholder col-12"></span>
-                    </p>
-
-                    <p className="placeholder-glow">
-                      <span className="placeholder col-10"></span>
-                    </p>
-
-                    <p className="placeholder-glow">
-                      <span className="placeholder col-8"></span>
-                    </p>
-
-                    <div
-                      className="placeholder-glow mt-4"
-                      style={{ height: "45px" }}
-                    >
-                      <span className="placeholder col-5 h-100 rounded-3"></span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : product ? (
-            /* ===================================================
-               PRODUCT DETAILS
-            =================================================== */
-            <>
-              <div
-                className="rounded-4 overflow-hidden"
-                style={{
-                  background: "#FFFFFF",
-                  border: "1px solid #E5E7EB",
-                  boxShadow: "0 18px 50px rgba(15,23,42,.07)",
-                }}
-              >
-                <div className="row g-0">
-                  {/* =================================================
-                      PRODUCT IMAGE
-                  ================================================= */}
-                  <div className="col-12 col-lg-5">
-                    <div
-                      className="h-100 d-flex align-items-center justify-content-center position-relative"
-                      style={{
-                        minHeight: "500px",
-                        background:
-                          "linear-gradient(145deg, #F8FAFC 0%, #EEF4FF 100%)",
-                        padding: "35px",
-                      }}
-                    >
-                      {/* Decorative Circle */}
-                      <div
-                        style={{
-                          position: "absolute",
-                          width: "260px",
-                          height: "260px",
-                          borderRadius: "50%",
-                          background:
-                            "linear-gradient(135deg, rgba(37,99,235,.10), rgba(124,58,237,.10))",
-                          filter: "blur(3px)",
-                        }}
-                      ></div>
-
-                      <img
-                        src={product.thumbnail}
-                        className="img-fluid position-relative"
-                        alt={product.title}
-                        style={{
-                          width: "100%",
-                          maxWidth: "440px",
-                          height: "440px",
-                          objectFit: "contain",
-                          zIndex: 2,
-                          filter: "drop-shadow(0 25px 25px rgba(15,23,42,.12))",
-                        }}
-                      />
-
-                      {/* Category */}
-                      <div
-                        className="position-absolute top-0 start-0 m-4 px-3 py-2 rounded-pill"
-                        style={{
-                          background: "#FFFFFF",
-                          border: "1px solid #E5E7EB",
-                          color: "#374151",
-                          fontSize: "11px",
-                          fontWeight: "700",
-                          zIndex: 3,
-                        }}
+                      <span
+                        className={`badge p-2 ${
+                          product.stock > 0
+                            ? "text-bg-success"
+                            : "text-bg-danger"
+                        }`}
                       >
-                        <i
-                          className="fa-solid fa-tag me-2"
-                          style={{ color: "#2563EB" }}
-                        ></i>
-                        {product.category}
-                      </div>
+                        <i className="fa-solid fa-circle-check me-2"></i>
+                        {product.availabilityStatus ||
+                          (product.stock > 0 ? "In Stock" : "Out of Stock")}
+                      </span>
                     </div>
-                  </div>
 
-                  {/* =================================================
-                      PRODUCT INFORMATION
-                  ================================================= */}
-                  <div className="col-12 col-lg-7">
-                    <div className="p-4 p-md-5">
-                      {/* Small Label */}
-                      <div
-                        className="mb-3"
-                        style={{
-                          color: "#6B7280",
-                          fontSize: "11px",
-                          fontWeight: "800",
-                          letterSpacing: "1.5px",
-                        }}
-                      >
-                        PRODUCT INFORMATION
+                    <div className="border-bottom pb-4 mb-4">
+                      <div className="text-secondary small mb-1">
+                        Current Price
                       </div>
 
-                      {/* Product Name */}
-                      <h2
-                        className="fw-bold mb-3"
-                        style={{
-                          color: "#111827",
-                          fontSize: "clamp(28px, 4vw, 44px)",
-                          lineHeight: "1.1",
-                          letterSpacing: "-1px",
-                        }}
-                      >
-                        {product.title}
+                      <h2 className="text-primary fw-bold mb-1">
+                        ₹{Math.round(Number(product.price) * 85).toLocaleString("en-IN")}
                       </h2>
 
-                      {/* Brand */}
-                      <div className="d-flex align-items-center flex-wrap gap-2 mb-4">
-                        <span
-                          style={{
-                            color: "#6B7280",
-                            fontSize: "13px",
-                          }}
-                        >
-                          Brand
-                        </span>
-
-                        <span
-                          className="px-3 py-1 rounded-pill"
-                          style={{
-                            background: "#F3F4F6",
-                            color: "#111827",
-                            fontSize: "12px",
-                            fontWeight: "700",
-                          }}
-                        >
-                          {product.brand || "N/A"}
-                        </span>
-                      </div>
-
-                      {/* Rating + Availability */}
-                      <div className="d-flex flex-wrap gap-2 mb-4">
-                        <span
-                          className="px-3 py-2 rounded-pill"
-                          style={{
-                            background: "#FFF7ED",
-                            color: "#C2410C",
-                            fontSize: "12px",
-                            fontWeight: "700",
-                          }}
-                        >
-                          <i
-                            className="fa-solid fa-star me-2"
-                            style={{ color: "#F59E0B" }}
-                          ></i>
-                          {product.rating} Rating
-                        </span>
-
-                        <span
-                          className="px-3 py-2 rounded-pill"
-                          style={{
-                            background: "#ECFDF5",
-                            color: "#047857",
-                            fontSize: "12px",
-                            fontWeight: "700",
-                          }}
-                        >
-                          <i className="fa-solid fa-circle-check me-2"></i>
-                          {product.availabilityStatus}
-                        </span>
-                      </div>
-
-                      {/* Price */}
-                      <div
-                        className="mb-4 pb-4"
-                        style={{
-                          borderBottom: "1px solid #E5E7EB",
-                        }}
-                      >
-                        <div
-                          style={{
-                            color: "#9CA3AF",
-                            fontSize: "12px",
-                            marginBottom: "4px",
-                          }}
-                        >
-                          Current Price
-                        </div>
-
-                        <div
-                          className="fw-bold"
-                          style={{
-                            color: "#2563EB",
-                            fontSize: "36px",
-                            letterSpacing: "-1px",
-                          }}
-                        >
-                          ₹{product.price}
-                        </div>
-
-                        <div
-                          style={{
-                            color: "#059669",
-                            fontSize: "12px",
-                            fontWeight: "600",
-                          }}
-                        >
-                          {product.discountPercentage}% discount available
-                        </div>
-                      </div>
-
-                      {/* Description */}
-                      <p
-                        className="mb-4"
-                        style={{
-                          color: "#6B7280",
-                          fontSize: "14px",
-                          lineHeight: "1.8",
-                        }}
-                      >
-                        {product.description}
+                      <p className="text-success small mb-0">
+                        {product.discountPercentage ?? 0}% discount available
                       </p>
 
-                      {/* =================================================
-                          QUICK INFORMATION
-                      ================================================= */}
-                      <div className="row g-2 mb-4">
-                        {/* Stock */}
-                        <div className="col-6 col-md-4">
-                          <div
-                            className="p-3 rounded-3 h-100"
-                            style={{
-                              background: "#F7F8FC",
-                              border: "1px solid #E5E7EB",
-                            }}
-                          >
-                            <div
-                              style={{
-                                color: "#9CA3AF",
-                                fontSize: "11px",
-                                marginBottom: "5px",
-                              }}
-                            >
-                              STOCK
-                            </div>
+                      <small className="text-secondary">
+                        Approximate INR conversion using ₹85 per USD; not a
+                        live exchange rate.
+                      </small>
+                    </div>
 
-                            <div
-                              className="fw-bold"
-                              style={{
-                                color: "#111827",
-                                fontSize: "15px",
-                              }}
-                            >
-                              {product.stock}
-                            </div>
-                          </div>
-                        </div>
+                    <h5 className="fw-bold">Description</h5>
 
-                        {/* Minimum Order */}
-                        <div className="col-6 col-md-4">
-                          <div
-                            className="p-3 rounded-3 h-100"
-                            style={{
-                              background: "#F7F8FC",
-                              border: "1px solid #E5E7EB",
-                            }}
-                          >
-                            <div
-                              style={{
-                                color: "#9CA3AF",
-                                fontSize: "11px",
-                                marginBottom: "5px",
-                              }}
-                            >
-                              MIN ORDER
-                            </div>
+                    <p className="text-secondary mb-4">
+                      {product.description || "No description available."}
+                    </p>
 
-                            <div
-                              className="fw-bold"
-                              style={{
-                                color: "#111827",
-                                fontSize: "15px",
-                              }}
-                            >
-                              {product.minimumOrderQuantity}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Discount */}
-                        <div className="col-12 col-md-4">
-                          <div
-                            className="p-3 rounded-3 h-100"
-                            style={{
-                              background: "#F7F8FC",
-                              border: "1px solid #E5E7EB",
-                            }}
-                          >
-                            <div
-                              style={{
-                                color: "#9CA3AF",
-                                fontSize: "11px",
-                                marginBottom: "5px",
-                              }}
-                            >
-                              DISCOUNT
-                            </div>
-
-                            <div
-                              className="fw-bold"
-                              style={{
-                                color: "#059669",
-                                fontSize: "15px",
-                              }}
-                            >
-                              {product.discountPercentage}%
-                            </div>
-                          </div>
+                    {/* PRODUCT STATS */}
+                    <div className="row g-3 mb-4">
+                      <div className="col-6 col-md-4">
+                        <div className="bg-light rounded-3 p-3 h-100">
+                          <small className="text-secondary d-block">
+                            STOCK
+                          </small>
+                          <h5 className="fw-bold mt-2 mb-0">
+                            {product.stock ?? "N/A"}
+                          </h5>
                         </div>
                       </div>
 
-                      {/* =================================================
-                          SHIPPING / WARRANTY
-                      ================================================= */}
-                      <div
-                        className="rounded-4 p-3 p-md-4 mb-4"
-                        style={{
-                          background: "#F8FAFC",
-                          border: "1px solid #E5E7EB",
-                        }}
-                      >
-                        <div className="row g-3">
-                          <div className="col-12 col-md-6">
-                            <div className="d-flex gap-3">
-                              <div
-                                className="d-flex align-items-center justify-content-center rounded-3"
-                                style={{
-                                  width: "38px",
-                                  height: "38px",
-                                  background: "#EEF4FF",
-                                  color: "#2563EB",
-                                  flexShrink: 0,
-                                }}
-                              >
-                                <i className="fa-solid fa-truck"></i>
-                              </div>
-
-                              <div>
-                                <small
-                                  style={{
-                                    color: "#9CA3AF",
-                                    fontSize: "10px",
-                                    fontWeight: "700",
-                                  }}
-                                >
-                                  SHIPPING
-                                </small>
-
-                                <div
-                                  style={{
-                                    color: "#374151",
-                                    fontSize: "12px",
-                                    lineHeight: "1.5",
-                                  }}
-                                >
-                                  {product.shippingInformation}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="col-12 col-md-6">
-                            <div className="d-flex gap-3">
-                              <div
-                                className="d-flex align-items-center justify-content-center rounded-3"
-                                style={{
-                                  width: "38px",
-                                  height: "38px",
-                                  background: "#F3E8FF",
-                                  color: "#7C3AED",
-                                  flexShrink: 0,
-                                }}
-                              >
-                                <i className="fa-solid fa-shield-halved"></i>
-                              </div>
-
-                              <div>
-                                <small
-                                  style={{
-                                    color: "#9CA3AF",
-                                    fontSize: "10px",
-                                    fontWeight: "700",
-                                  }}
-                                >
-                                  WARRANTY
-                                </small>
-
-                                <div
-                                  style={{
-                                    color: "#374151",
-                                    fontSize: "12px",
-                                    lineHeight: "1.5",
-                                  }}
-                                >
-                                  {product.warrantyInformation}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
+                      <div className="col-6 col-md-4">
+                        <div className="bg-light rounded-3 p-3 h-100">
+                          <small className="text-secondary d-block">
+                            MIN ORDER
+                          </small>
+                          <h5 className="fw-bold mt-2 mb-0">
+                            {product.minimumOrderQuantity ?? "N/A"}
+                          </h5>
                         </div>
                       </div>
 
-                      {/* =================================================
-                          ACTION BUTTONS
-                      ================================================= */}
-                      <div className="d-flex flex-column flex-sm-row gap-2">
-                        <Link
-                          to="/Electronics"
-                          className="btn rounded-3 px-4 py-3"
-                          style={{
-                            background: "#111827",
-                            color: "#FFFFFF",
-                            border: "none",
-                            fontSize: "13px",
-                            fontWeight: "600",
-                          }}
-                        >
-                          <i className="fa-solid fa-arrow-left me-2"></i>
-                          Back to Electronics
-                        </Link>
-
-                        <button
-                          className="btn rounded-3 px-4 py-3"
-                          onClick={() => {
-                            fetch(apiurl, {
-                              method: "DELETE",
-                            })
-                              .then((res) => res.json())
-                              .then((res) => {
-                                console.log("Deleted =", res);
-                                navigate("/Electronics");
-                              });
-                          }}
-                          style={{
-                            background: "#FFF1F2",
-                            color: "#E11D48",
-                            border: "1px solid #FECDD3",
-                            fontSize: "13px",
-                            fontWeight: "600",
-                          }}
-                        >
-                          <i className="fa-solid fa-trash me-2"></i>
-                          Delete Product
-                        </button>
+                      <div className="col-12 col-md-4">
+                        <div className="bg-light rounded-3 p-3 h-100">
+                          <small className="text-secondary d-block">
+                            SKU
+                          </small>
+                          <div className="fw-bold mt-2 text-break">
+                            {product.sku || "N/A"}
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
-              </div>
 
-              {/* =====================================================
-                  BOTTOM DARK INFORMATION
-              ===================================================== */}
-              <div className="row g-3 mt-3">
-                <div className="col-12 col-md-4">
-                  <div
-                    className="rounded-4 p-4 h-100"
-                    style={{
-                      background: "#111827",
-                    }}
-                  >
-                    <i
-                      className="fa-solid fa-box-open mb-3"
-                      style={{
-                        color: "#60A5FA",
-                        fontSize: "22px",
-                      }}
-                    ></i>
+                    {/* SHIPPING AND WARRANTY */}
+                    <div className="border rounded-3 p-3 mb-4">
+                      <div className="d-flex gap-3 mb-3">
+                        <i className="fa-solid fa-truck text-primary fs-5"></i>
+                        <div>
+                          <div className="fw-semibold">Shipping</div>
+                          <small className="text-secondary">
+                            {product.shippingInformation || "Information unavailable"}
+                          </small>
+                        </div>
+                      </div>
 
-                    <h5
-                      className="fw-bold text-white mb-2"
-                      style={{ fontSize: "17px" }}
-                    >
-                      Product Availability
-                    </h5>
+                      <div className="d-flex gap-3 mb-3">
+                        <i className="fa-solid fa-shield-halved text-primary fs-5"></i>
+                        <div>
+                          <div className="fw-semibold">Warranty</div>
+                          <small className="text-secondary">
+                            {product.warrantyInformation || "Information unavailable"}
+                          </small>
+                        </div>
+                      </div>
 
-                    <p
-                      className="mb-0"
-                      style={{
-                        color: "#9CA3AF",
-                        fontSize: "12px",
-                        lineHeight: "1.7",
-                      }}
-                    >
-                      Current stock and availability information is displayed
-                      directly from the product API.
-                    </p>
-                  </div>
-                </div>
+                      <div className="d-flex gap-3">
+                        <i className="fa-solid fa-rotate-left text-primary fs-5"></i>
+                        <div>
+                          <div className="fw-semibold">Return Policy</div>
+                          <small className="text-secondary">
+                            {product.returnPolicy || "Information unavailable"}
+                          </small>
+                        </div>
+                      </div>
+                    </div>
 
-                <div className="col-12 col-md-4">
-                  <div
-                    className="rounded-4 p-4 h-100"
-                    style={{
-                      background: "#111827",
-                    }}
-                  >
-                    <i
-                      className="fa-solid fa-truck-fast mb-3"
-                      style={{
-                        color: "#A78BFA",
-                        fontSize: "22px",
-                      }}
-                    ></i>
+                    {/* ACTIONS */}
+                    <div className="d-flex flex-column flex-sm-row gap-2">
+                      <Link
+                        to="/Electronics"
+                        className="btn btn-dark px-4 py-3"
+                      >
+                        <i className="fa-solid fa-arrow-left me-2"></i>
+                        Back to Collection
+                      </Link>
 
-                    <h5
-                      className="fw-bold text-white mb-2"
-                      style={{ fontSize: "17px" }}
-                    >
-                      Shipping Details
-                    </h5>
+                      <button
+                        type="button"
+                        className="btn btn-outline-danger px-4 py-3"
+                        onClick={handleDelete}
+                        disabled={deleting}
+                      >
+                        {deleting ? (
+                          <>
+                            <span className="spinner-border spinner-border-sm me-2"></span>
+                            Deleting...
+                          </>
+                        ) : (
+                          <>
+                            <i className="fa-solid fa-trash me-2"></i>
+                            Delete Product
+                          </>
+                        )}
+                      </button>
+                    </div>
 
-                    <p
-                      className="mb-0"
-                      style={{
-                        color: "#9CA3AF",
-                        fontSize: "12px",
-                        lineHeight: "1.7",
-                      }}
-                    >
-                      Check the available shipping information before exploring
-                      the product further.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="col-12 col-md-4">
-                  <div
-                    className="rounded-4 p-4 h-100"
-                    style={{
-                      background: "#111827",
-                    }}
-                  >
-                    <i
-                      className="fa-solid fa-circle-info mb-3"
-                      style={{
-                        color: "#34D399",
-                        fontSize: "22px",
-                      }}
-                    ></i>
-
-                    <h5
-                      className="fw-bold text-white mb-2"
-                      style={{ fontSize: "17px" }}
-                    >
-                      Product Information
-                    </h5>
-
-                    <p
-                      className="mb-0"
-                      style={{
-                        color: "#9CA3AF",
-                        fontSize: "12px",
-                        lineHeight: "1.7",
-                      }}
-                    >
-                      Brand, rating, price, stock, warranty and other details
-                      are available above.
+                    <p className="text-secondary small mt-3 mb-0">
+                      Note: DummyJSON is a demo API. Deletion is simulated and
+                      may not persist after refreshing the page.
                     </p>
                   </div>
                 </div>
               </div>
-            </>
-          ) : (
-            /* ===================================================
-               NOT FOUND
-            =================================================== */
-            <div
-              className="rounded-4 p-5 text-center"
-              style={{
-                background: "#FFFFFF",
-                border: "1px solid #E5E7EB",
-                boxShadow: "0 10px 35px rgba(15,23,42,.05)",
-              }}
-            >
-              <div
-                className="mx-auto mb-4 d-flex align-items-center justify-content-center rounded-circle"
-                style={{
-                  width: "65px",
-                  height: "65px",
-                  background: "#FFF1F2",
-                  color: "#E11D48",
-                  fontSize: "24px",
-                }}
-              >
-                <i className="fa-solid fa-box-open"></i>
-              </div>
-
-              <h3 className="fw-bold mb-2" style={{ color: "#111827" }}>
-                Product Not Found
-              </h3>
-
-              <p
-                className="mb-4"
-                style={{
-                  color: "#6B7280",
-                }}
-              >
-                The requested electronics product could not be found.
-              </p>
-
-              <Link
-                to="/Electronics"
-                className="btn rounded-pill px-4 py-2 text-white"
-                style={{
-                  background:
-                    "linear-gradient(135deg, #2563EB, #4F46E5, #7C3AED)",
-                  border: "none",
-                  fontSize: "13px",
-                  fontWeight: "600",
-                }}
-              >
-                <i className="fa-solid fa-arrow-left me-2"></i>
-                Back to Electronics
-              </Link>
             </div>
-          )}
-        </div>
-      </div>
-    </>
+
+            {/* BOTTOM INFORMATION */}
+            <div className="row g-3 mt-3">
+              <div className="col-12 col-md-4">
+                <div className="card border-0 shadow-sm h-100">
+                  <div className="card-body p-4">
+                    <i className="fa-solid fa-box-open text-primary fs-3 mb-3"></i>
+                    <h5 className="fw-bold">Product Availability</h5>
+                    <p className="text-secondary small mb-0">
+                      Review stock and availability information from the API.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="col-12 col-md-4">
+                <div className="card border-0 shadow-sm h-100">
+                  <div className="card-body p-4">
+                    <i className="fa-solid fa-truck-fast text-primary fs-3 mb-3"></i>
+                    <h5 className="fw-bold">Shipping Details</h5>
+                    <p className="text-secondary small mb-0">
+                      View the shipping information provided for this product.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="col-12 col-md-4">
+                <div className="card border-0 shadow-sm h-100">
+                  <div className="card-body p-4">
+                    <i className="fa-solid fa-circle-info text-primary fs-3 mb-3"></i>
+                    <h5 className="fw-bold">Product Information</h5>
+                    <p className="text-secondary small mb-0">
+                      Check brand, price, rating, warranty and other available
+                      information.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+      </main>
+    </div>
   );
 }
 

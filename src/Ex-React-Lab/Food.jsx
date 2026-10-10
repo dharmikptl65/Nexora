@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -6,28 +7,58 @@ function Food() {
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
 
-  useEffect(() => {
+  function fetchFood() {
+    setLoading(true);
+    setError("");
+
     fetch(apiurl)
-      .then((res) => res.json())
       .then((res) => {
-        console.log("Food =", res);
+        if (!res.ok) {
+          throw new Error("Unable to load recipes. Please try again.");
+        }
+
+        return res.json();
+      })
+      .then((res) => {
+        if (!Array.isArray(res.recipes)) {
+          throw new Error("Invalid recipe data received.");
+        }
+
         setData(res.recipes);
-        setLoading(false);
       })
       .catch((error) => {
         console.log("Food Error =", error);
+        setError(error.message || "Something went wrong. Please try again.");
+        setData([]);
+      })
+      .finally(() => {
         setLoading(false);
       });
+  }
+
+  useEffect(() => {
+    fetchFood();
   }, []);
+
+  const filteredFood = data.filter((food) => {
+    const name = food.name || "";
+    const cuisine = food.cuisine || "";
+
+    return (
+      name.toLowerCase().includes(search.toLowerCase()) ||
+      cuisine.toLowerCase().includes(search.toLowerCase())
+    );
+  });
 
   return (
     <>
-      {/* ================= HERO SECTION ================= */}
+      {/* HERO SECTION */}
       <section className="bg-white py-5">
         <div className="container py-lg-5">
           <div className="row align-items-center g-4 g-lg-5">
-            {/* LEFT CONTENT */}
             <div className="col-12 col-lg-7">
               <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-4">
                 <i className="fa-solid fa-utensils me-2"></i>
@@ -41,8 +72,8 @@ function Food() {
               </h1>
 
               <p className="lead text-secondary mb-4">
-                Explore delicious recipes from different cuisines, discover new
-                flavors and find your next favorite meal.
+                Explore delicious recipes from different cuisines, discover
+                new flavors and find your next favorite meal.
               </p>
 
               <div className="d-flex flex-wrap gap-2">
@@ -56,15 +87,13 @@ function Food() {
 
                 <div className="bg-light border rounded-pill px-4 py-3">
                   <i className="fa-solid fa-bowl-food text-primary me-2"></i>
-
                   <span className="fw-semibold">
-                    {loading ? "Loading..." : `${data.length}+ Recipes`}
+                    {loading ? "Loading..." : `${data.length} Recipes`}
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* RIGHT CONTENT */}
             <div className="col-12 col-lg-5">
               <div className="bg-dark text-white rounded-4 p-4 p-md-5 shadow h-100">
                 <span className="small text-info fw-bold">
@@ -101,78 +130,67 @@ function Food() {
         </div>
       </section>
 
-      {/* ================= CATEGORY STRIP ================= */}
+      {/* CATEGORY STRIP */}
       <section className="bg-light border-top border-bottom py-3">
         <div className="container">
           <div className="row g-2">
-            <div className="col-6 col-md-3">
-              <div className="bg-white border rounded-3 p-3 h-100 d-flex align-items-center gap-3">
-                <div className="bg-primary-subtle text-primary rounded-3 p-3">
-                  <i className="fa-solid fa-earth-americas"></i>
-                </div>
+            {[
+              {
+                icon: "fa-earth-americas",
+                title: "Global",
+                subtitle: "Cuisines",
+                color: "primary",
+              },
+              {
+                icon: "fa-fire",
+                title: "Popular",
+                subtitle: "Recipes",
+                color: "primary",
+              },
+              {
+                icon: "fa-leaf",
+                title: "Fresh",
+                subtitle: "Ingredients",
+                color: "success",
+              },
+              {
+                icon: "fa-clock",
+                title: "Easy",
+                subtitle: "To Prepare",
+                color: "warning",
+              },
+            ].map((item) => (
+              <div className="col-6 col-md-3" key={item.title}>
+                <div className="bg-white border rounded-3 p-3 h-100 d-flex align-items-center gap-3">
+                  <div
+                    className={`bg-${item.color}-subtle text-${item.color} rounded-3 p-3`}
+                  >
+                    <i className={`fa-solid ${item.icon}`}></i>
+                  </div>
 
-                <div>
-                  <div className="fw-bold">Global</div>
-                  <small className="text-secondary">Cuisines</small>
+                  <div>
+                    <div className="fw-bold">{item.title}</div>
+                    <small className="text-secondary">{item.subtitle}</small>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            <div className="col-6 col-md-3">
-              <div className="bg-white border rounded-3 p-3 h-100 d-flex align-items-center gap-3">
-                <div className="bg-primary-subtle text-primary rounded-3 p-3">
-                  <i className="fa-solid fa-fire"></i>
-                </div>
-
-                <div>
-                  <div className="fw-bold">Popular</div>
-                  <small className="text-secondary">Recipes</small>
-                </div>
-              </div>
-            </div>
-
-            <div className="col-6 col-md-3">
-              <div className="bg-white border rounded-3 p-3 h-100 d-flex align-items-center gap-3">
-                <div className="bg-success-subtle text-success rounded-3 p-3">
-                  <i className="fa-solid fa-leaf"></i>
-                </div>
-
-                <div>
-                  <div className="fw-bold">Fresh</div>
-                  <small className="text-secondary">Ingredients</small>
-                </div>
-              </div>
-            </div>
-
-            <div className="col-6 col-md-3">
-              <div className="bg-white border rounded-3 p-3 h-100 d-flex align-items-center gap-3">
-                <div className="bg-warning-subtle text-warning rounded-3 p-3">
-                  <i className="fa-solid fa-clock"></i>
-                </div>
-
-                <div>
-                  <div className="fw-bold">Easy</div>
-                  <small className="text-secondary">To Prepare</small>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ================= FOOD COLLECTION ================= */}
+      {/* FOOD COLLECTION */}
       <section id="food-collection" className="bg-white py-5">
         <div className="container py-lg-4">
-          {/* SECTION HEADER */}
           <div className="row align-items-end mb-4">
-            <div className="col-12 col-lg-8">
+            <div className="col-12 col-lg-7">
               <span className="text-primary small fw-bold">
                 EXPLORE THE COLLECTION
               </span>
 
               <h2 className="display-6 fw-bold text-dark mt-2 mb-2">
-                Recipes worth
-                <span className="text-primary ms-2">discovering.</span>
+                Recipes worth{" "}
+                <span className="text-primary">discovering.</span>
               </h2>
 
               <p className="text-secondary mb-0">
@@ -180,23 +198,56 @@ function Food() {
               </p>
             </div>
 
-            <div className="col-12 col-lg-4 mt-3 mt-lg-0 text-lg-end">
-              <span className="badge bg-light text-secondary border rounded-pill px-3 py-2">
-                <i className="fa-solid fa-layer-group text-primary me-2"></i>
+            <div className="col-12 col-lg-5 mt-3">
+              <label htmlFor="foodSearch" className="form-label fw-semibold">
+                Search recipes
+              </label>
 
-                {loading
-                  ? "Loading recipes..."
-                  : `${data.length} recipes found`}
-              </span>
+              <div className="input-group">
+                <span className="input-group-text bg-light">
+                  <i className="fa-solid fa-magnifying-glass"></i>
+                </span>
+
+                <input
+                  id="foodSearch"
+                  type="search"
+                  className="form-control"
+                  placeholder="Recipe name or cuisine..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+
+                {search && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    onClick={() => setSearch("")}
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
-          {/* ================= LOADING ================= */}
+          <div className="mb-4">
+            <span className="badge bg-light text-secondary border rounded-pill px-3 py-2">
+              <i className="fa-solid fa-layer-group text-primary me-2"></i>
+              {loading
+                ? "Loading recipes..."
+                : `${filteredFood.length} recipes found`}
+            </span>
+          </div>
+
+          {/* LOADING */}
           {loading && (
-            <div className="d-flex flex-column justify-content-center align-items-center py-5">
+            <div
+              className="d-flex flex-column justify-content-center align-items-center py-5"
+              role="status"
+              aria-live="polite"
+            >
               <div
                 className="spinner-border text-primary"
-                role="status"
                 style={{ width: "3rem", height: "3rem" }}
               >
                 <span className="visually-hidden">Loading...</span>
@@ -206,35 +257,62 @@ function Food() {
             </div>
           )}
 
-          {/* ================= FOOD CARDS ================= */}
-          {!loading && (
+          {/* ERROR */}
+          {!loading && error && (
+            <div className="alert alert-danger text-center py-4" role="alert">
+              <i className="fa-solid fa-triangle-exclamation fs-2 mb-3"></i>
+
+              <h5 className="fw-bold">Unable to load recipes</h5>
+
+              <p className="mb-3">{error}</p>
+
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={fetchFood}
+              >
+                <i className="fa-solid fa-rotate-right me-2"></i>
+                Try Again
+              </button>
+            </div>
+          )}
+
+          {/* RECIPE CARDS */}
+          {!loading && !error && filteredFood.length > 0 && (
             <div className="row g-3 g-md-4">
-              {data.map((food) => (
+              {filteredFood.map((food) => (
                 <div className="col-6 col-md-4 col-lg-3" key={food.id}>
                   <div className="card border shadow-sm h-100 overflow-hidden">
-                    {/* IMAGE */}
                     <div className="bg-light">
                       <img
                         src={food.image}
                         className="card-img-top img-fluid"
-                        alt={food.name}
+                        alt={food.name || "Recipe"}
+                        loading="lazy"
+                        style={{
+                          height: "200px",
+                          objectFit: "cover",
+                        }}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src =
+                            "https://placehold.co/400x300?text=Recipe+Image";
+                        }}
                       />
                     </div>
 
-                    {/* CARD BODY */}
                     <div className="card-body d-flex flex-column">
-                      {/* CUISINE */}
                       <div className="mb-2">
                         <span className="badge bg-light text-dark border">
                           <i className="fa-solid fa-globe text-primary me-1"></i>
-                          {food.cuisine}
+                          {food.cuisine || "Various"}
                         </span>
                       </div>
 
-                      {/* FOOD NAME */}
-                      <h5 className="card-title fw-bold">{food.name}</h5>
+                      <h5 className="card-title fw-bold">
+                        {food.name || "Untitled Recipe"}
+                      </h5>
 
-                      {/* DIFFICULTY */}
                       <div className="d-flex align-items-center gap-2 mb-3">
                         <span className="bg-primary-subtle text-primary rounded-circle p-2">
                           <i className="fa-solid fa-chart-simple"></i>
@@ -242,10 +320,11 @@ function Food() {
 
                         <small className="text-secondary">Difficulty:</small>
 
-                        <strong className="small">{food.difficulty}</strong>
+                        <strong className="small">
+                          {food.difficulty || "Not specified"}
+                        </strong>
                       </div>
 
-                      {/* CALORIES */}
                       <div className="border-top pt-3 mb-3 d-flex justify-content-between align-items-center">
                         <span className="small text-secondary">
                           <i className="fa-solid fa-fire-flame-curved text-warning me-1"></i>
@@ -253,21 +332,21 @@ function Food() {
                         </span>
 
                         <strong className="small">
-                          {food.caloriesPerServing} cal
+                          {food.caloriesPerServing ?? "N/A"} cal
                         </strong>
                       </div>
 
-                      {/* RATING */}
                       <div className="mb-3">
                         <span className="badge text-bg-warning">
                           <i className="fa-solid fa-star me-1"></i>
-                          {food.rating}
+                          {typeof food.rating === "number"
+                            ? food.rating.toFixed(1)
+                            : "N/A"}
                         </span>
                       </div>
 
-                      {/* DETAILS */}
                       <Link
-                        to={"/FoodDetails/" + food.id}
+                        to={`/FoodDetails/${food.id}`}
                         className="btn btn-dark w-100 mt-auto"
                       >
                         View Recipe
@@ -280,24 +359,39 @@ function Food() {
             </div>
           )}
 
-          {/* ================= NO DATA ================= */}
-          {!loading && data.length === 0 && (
+          {/* NO MATCHING RECIPES */}
+          {!loading && !error && filteredFood.length === 0 && (
             <div className="text-center py-5">
               <i className="fa-solid fa-utensils fs-1 text-secondary mb-3"></i>
 
-              <h4 className="fw-bold">No recipes found</h4>
+              <h4 className="fw-bold">
+                {data.length === 0 ? "No recipes found" : "No matching recipes"}
+              </h4>
 
-              <p className="text-secondary mb-0">Please try again later.</p>
+              <p className="text-secondary">
+                {data.length === 0
+                  ? "There are no recipes to display right now."
+                  : "Try a different recipe name or cuisine."}
+              </p>
+
+              {search && (
+                <button
+                  type="button"
+                  className="btn btn-outline-primary"
+                  onClick={() => setSearch("")}
+                >
+                  Clear Search
+                </button>
+              )}
             </div>
           )}
         </div>
       </section>
 
-      {/* ================= INFORMATION SECTION ================= */}
+      {/* INFORMATION SECTION */}
       <section className="bg-dark text-white py-5">
         <div className="container py-lg-4">
           <div className="row align-items-center g-4 g-lg-5">
-            {/* LEFT */}
             <div className="col-12 col-lg-6">
               <span className="text-info small fw-bold">
                 MORE THAN A FOOD LIST
@@ -332,61 +426,55 @@ function Food() {
               </div>
             </div>
 
-            {/* RIGHT */}
             <div className="col-12 col-lg-6">
               <div className="row g-3">
-                <div className="col-6">
-                  <div className="bg-secondary bg-opacity-10 border border-secondary rounded-4 p-4 h-100">
-                    <i className="fa-solid fa-utensils text-info fs-4 mb-3"></i>
+                {[
+                  {
+                    icon: "fa-utensils",
+                    title: "Recipes",
+                    description: "Explore different meals",
+                    color: "info",
+                  },
+                  {
+                    icon: "fa-star",
+                    title: "Ratings",
+                    description: "Discover highly rated food",
+                    color: "warning",
+                  },
+                  {
+                    icon: "fa-fire",
+                    title: "Calories",
+                    description: "Check nutritional values",
+                    color: "warning",
+                  },
+                  {
+                    icon: "fa-earth-americas",
+                    title: "Cuisine",
+                    description: "Taste the world",
+                    color: "success",
+                  },
+                ].map((item) => (
+                  <div className="col-6" key={item.title}>
+                    <div className="bg-secondary bg-opacity-10 border border-secondary rounded-4 p-4 h-100">
+                      <i
+                        className={`fa-solid ${item.icon} text-${item.color} fs-4 mb-3`}
+                      ></i>
 
-                    <h5 className="fw-bold">Recipes</h5>
+                      <h5 className="fw-bold">{item.title}</h5>
 
-                    <p className="text-secondary small mb-0">
-                      Explore different meals
-                    </p>
+                      <p className="text-secondary small mb-0">
+                        {item.description}
+                      </p>
+                    </div>
                   </div>
-                </div>
-
-                <div className="col-6">
-                  <div className="bg-secondary bg-opacity-10 border border-secondary rounded-4 p-4 h-100">
-                    <i className="fa-solid fa-star text-warning fs-4 mb-3"></i>
-
-                    <h5 className="fw-bold">Ratings</h5>
-
-                    <p className="text-secondary small mb-0">
-                      Discover highly rated food
-                    </p>
-                  </div>
-                </div>
-
-                <div className="col-6">
-                  <div className="bg-secondary bg-opacity-10 border border-secondary rounded-4 p-4 h-100">
-                    <i className="fa-solid fa-fire text-warning fs-4 mb-3"></i>
-
-                    <h5 className="fw-bold">Calories</h5>
-
-                    <p className="text-secondary small mb-0">
-                      Check nutritional values
-                    </p>
-                  </div>
-                </div>
-
-                <div className="col-6">
-                  <div className="bg-secondary bg-opacity-10 border border-secondary rounded-4 p-4 h-100">
-                    <i className="fa-solid fa-earth-americas text-success fs-4 mb-3"></i>
-
-                    <h5 className="fw-bold">Cuisine</h5>
-
-                    <p className="text-secondary small mb-0">Taste the world</p>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ================= BOTTOM CTA ================= */}
+      {/* BOTTOM CTA */}
       <section className="bg-light py-5">
         <div className="container">
           <div className="bg-white border rounded-4 shadow-sm p-4 p-md-5 text-center">

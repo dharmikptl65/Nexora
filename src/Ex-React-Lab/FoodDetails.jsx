@@ -1,1058 +1,408 @@
+
 import React, { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 
 function FoodDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+
   const apiurl = "https://dummyjson.com/recipes/" + id;
 
   const [food, setFood] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
-  useEffect(() => {
+  function fetchFood() {
     setLoading(true);
+    setError("");
+    setFood(null);
 
     fetch(apiurl)
-      .then((res) => res.json())
       .then((res) => {
-        setFood(res);
-        setLoading(false);
+        if (!res.ok) {
+          throw new Error(
+            res.status === 404
+              ? "Recipe not found."
+              : "Unable to load recipe. Please try again."
+          );
+        }
+
+        return res.json();
       })
-      .catch((error) => {
-        console.log(error);
+      .then((res) => {
+        if (!res || !res.id || !res.name) {
+          throw new Error("Invalid recipe data received.");
+        }
+
+        setFood(res);
+      })
+      .catch((err) => {
+        console.log("Food Details Error =", err);
+        setError(err.message || "Something went wrong. Please try again.");
+      })
+      .finally(() => {
         setLoading(false);
       });
+  }
+
+  useEffect(() => {
+    fetchFood();
   }, [id]);
 
-  const brandGradient =
-    "linear-gradient(135deg, #2563EB 0%, #4F46E5 55%, #7C3AED 100%)";
+  function deleteFood() {
+    if (!food || deleting) return;
+
+    const confirmDelete = window.confirm(
+      `Are you sure you want to delete "${food.name}"?`
+    );
+
+    if (!confirmDelete) return;
+
+    setDeleting(true);
+    setError("");
+
+    fetch(apiurl, {
+      method: "DELETE",
+    })
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error("Unable to delete recipe. Please try again.");
+        }
+
+        return res.json();
+      })
+      .then((res) => {
+        if (res.isDeleted || res.id) {
+          navigate("/Food", {
+            state: {
+              message:
+                "Delete request completed. DummyJSON data may not be permanently deleted.",
+            },
+          });
+        } else {
+          throw new Error("The delete request could not be confirmed.");
+        }
+      })
+      .catch((err) => {
+        console.log("Delete Food Error =", err);
+        setError(err.message || "Unable to delete recipe.");
+      })
+      .finally(() => {
+        setDeleting(false);
+      });
+  }
+
+  const ingredients = Array.isArray(food?.ingredients)
+    ? food.ingredients
+    : [];
+
+  const instructions = Array.isArray(food?.instructions)
+    ? food.instructions
+    : [];
 
   return (
-    <>
-      {/* =========================================================
-          PAGE
-      ========================================================= */}
+    <div className="bg-light min-vh-100 py-5">
+      <div className="container">
+        {/* HEADER */}
+        <div className="row align-items-center g-3 mb-4">
+          <div className="col-md-8">
+            <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-3">
+              <i className="fa-solid fa-utensils me-2"></i>
+              NEXORA / RECIPE DETAILS
+            </span>
 
-      <div
-        style={{
-          background: "#F7F8FC",
-          minHeight: "100vh",
-          paddingTop: "55px",
-          paddingBottom: "70px",
-        }}
-      >
-        <div className="container">
-          {/* =====================================================
-              HEADER
-          ===================================================== */}
+            <h1 className="display-5 fw-bold text-dark">
+              Food Details.
+            </h1>
 
-          <div className="row align-items-end g-4 mb-5">
-            <div className="col-lg-8">
-              <div
-                className="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill mb-3"
-                style={{
-                  background: "#EEF4FF",
-                  color: "#2563EB",
-                  fontSize: "11px",
-                  fontWeight: "800",
-                  letterSpacing: "1.5px",
-                }}
-              >
-                <i className="fa-solid fa-utensils"></i>
-                RECIPE DETAILS
-              </div>
-
-              <h1
-                className="fw-bold mb-2"
-                style={{
-                  color: "#111827",
-                  fontSize: "clamp(34px, 5vw, 58px)",
-                  letterSpacing: "-2px",
-                  lineHeight: "1.05",
-                }}
-              >
-                Food Details.
-              </h1>
-
-              <p
-                className="mb-0"
-                style={{
-                  color: "#6B7280",
-                  fontSize: "16px",
-                  lineHeight: "1.7",
-                  maxWidth: "650px",
-                }}
-              >
-                Explore ingredients, cooking instructions and complete recipe
-                information in one place.
-              </p>
-            </div>
-
-            <div className="col-lg-4">
-              <div className="d-flex justify-content-lg-end">
-                <Link
-                  to="/Food"
-                  className="btn rounded-pill px-4 py-2 text-decoration-none"
-                  style={{
-                    background: "#FFFFFF",
-                    color: "#374151",
-                    border: "1px solid #E5E7EB",
-                    fontSize: "13px",
-                    fontWeight: "700",
-                    boxShadow: "0 8px 25px rgba(15,23,42,0.05)",
-                  }}
-                >
-                  <i className="fa-solid fa-arrow-left me-2"></i>
-                  Back to Food
-                </Link>
-              </div>
-            </div>
+            <p className="text-secondary mb-0">
+              Explore ingredients, cooking instructions and recipe information.
+            </p>
           </div>
 
-          {/* =====================================================
-              LOADING
-          ===================================================== */}
+          <div className="col-md-4 text-md-end">
+            <Link to="/Food" className="btn btn-outline-dark rounded-pill px-4">
+              <i className="fa-solid fa-arrow-left me-2"></i>
+              Back to Food
+            </Link>
+          </div>
+        </div>
 
-          {loading ? (
-            <div
-              className="bg-white overflow-hidden"
-              style={{
-                borderRadius: "28px",
-                border: "1px solid #E5E7EB",
-                boxShadow: "0 20px 60px rgba(15,23,42,0.07)",
-              }}
+        {/* LOADING */}
+        {loading && (
+          <div className="card border-0 shadow-sm rounded-4">
+            <div className="card-body text-center py-5">
+              <div
+                className="spinner-border text-primary"
+                role="status"
+                aria-label="Loading recipe"
+              ></div>
+              <p className="text-secondary mt-3 mb-0">
+                Loading recipe details...
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* ERROR */}
+        {!loading && error && (
+          <div className="alert alert-danger rounded-4 p-4" role="alert">
+            <h5 className="fw-bold">
+              <i className="fa-solid fa-triangle-exclamation me-2"></i>
+              Something went wrong
+            </h5>
+
+            <p className="mb-3">{error}</p>
+
+            <button
+              type="button"
+              className="btn btn-danger me-2"
+              onClick={fetchFood}
+              disabled={deleting}
             >
-              <div className="row g-0">
-                {/* IMAGE SKELETON */}
+              <i className="fa-solid fa-rotate-right me-2"></i>
+              Try Again
+            </button>
 
+            <Link to="/Food" className="btn btn-outline-danger">
+              Back to Food
+            </Link>
+          </div>
+        )}
+
+        {/* RECIPE DETAILS */}
+        {!loading && !error && food && (
+          <>
+            <div className="card border-0 shadow rounded-4 overflow-hidden">
+              <div className="row g-0">
+                {/* IMAGE */}
                 <div className="col-lg-5">
-                  <div
-                    className="placeholder-glow"
+                  <img
+                    src={food.image}
+                    alt={food.name}
+                    className="w-100 h-100"
+                    loading="lazy"
                     style={{
-                      minHeight: "520px",
-                      background: "#EEF1F5",
+                      minHeight: "350px",
+                      maxHeight: "650px",
+                      objectFit: "cover",
                     }}
-                  >
-                    <span className="placeholder w-100 h-100"></span>
-                  </div>
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src =
+                        "https://placehold.co/600x700?text=Recipe";
+                    }}
+                  />
                 </div>
 
-                {/* CONTENT SKELETON */}
-
+                {/* BASIC INFORMATION */}
                 <div className="col-lg-7">
                   <div className="p-4 p-md-5">
-                    <div className="placeholder-glow mb-4">
-                      <span className="placeholder col-8 py-3"></span>
+                    <span className="badge bg-primary-subtle text-primary mb-3">
+                      {food.cuisine || "Various Cuisine"}
+                    </span>
+
+                    <h2 className="display-6 fw-bold text-dark mb-3">
+                      {food.name}
+                    </h2>
+
+                    <div className="d-flex flex-wrap gap-2 mb-4">
+                      <span className="badge text-bg-warning p-2">
+                        <i className="fa-solid fa-star me-1"></i>
+                        {typeof food.rating === "number"
+                          ? food.rating.toFixed(1)
+                          : "N/A"}
+                      </span>
+
+                      <span className="badge bg-light text-dark border p-2">
+                        <i className="fa-solid fa-gauge-high me-1"></i>
+                        {food.difficulty || "Not specified"}
+                      </span>
                     </div>
 
-                    <div className="placeholder-glow mb-4">
-                      <span className="placeholder col-3"></span>
-                    </div>
+                    <h5 className="fw-bold mb-3">Recipe Overview</h5>
 
                     <div className="row g-3 mb-4">
-                      <div className="col-6">
-                        <div className="placeholder-glow">
-                          <span className="placeholder col-10 py-4"></span>
+                      <div className="col-6 col-md-4">
+                        <div className="bg-light rounded-3 p-3 h-100">
+                          <i className="fa-regular fa-clock text-primary fs-5"></i>
+                          <p className="small text-secondary mt-2 mb-1">
+                            Prep Time
+                          </p>
+                          <strong>
+                            {food.prepTimeMinutes ?? "N/A"} min
+                          </strong>
                         </div>
                       </div>
 
-                      <div className="col-6">
-                        <div className="placeholder-glow">
-                          <span className="placeholder col-10 py-4"></span>
+                      <div className="col-6 col-md-4">
+                        <div className="bg-light rounded-3 p-3 h-100">
+                          <i className="fa-solid fa-fire-burner text-danger fs-5"></i>
+                          <p className="small text-secondary mt-2 mb-1">
+                            Cook Time
+                          </p>
+                          <strong>
+                            {food.cookTimeMinutes ?? "N/A"} min
+                          </strong>
                         </div>
                       </div>
 
-                      <div className="col-6">
-                        <div className="placeholder-glow">
-                          <span className="placeholder col-10 py-4"></span>
+                      <div className="col-6 col-md-4">
+                        <div className="bg-light rounded-3 p-3 h-100">
+                          <i className="fa-solid fa-users text-success fs-5"></i>
+                          <p className="small text-secondary mt-2 mb-1">
+                            Servings
+                          </p>
+                          <strong>{food.servings ?? "N/A"}</strong>
                         </div>
                       </div>
 
-                      <div className="col-6">
-                        <div className="placeholder-glow">
-                          <span className="placeholder col-10 py-4"></span>
+                      <div className="col-6 col-md-4">
+                        <div className="bg-light rounded-3 p-3 h-100">
+                          <i className="fa-solid fa-bolt text-warning fs-5"></i>
+                          <p className="small text-secondary mt-2 mb-1">
+                            Calories
+                          </p>
+                          <strong>
+                            {food.caloriesPerServing ?? "N/A"} cal
+                          </strong>
+                        </div>
+                      </div>
+
+                      <div className="col-6 col-md-4">
+                        <div className="bg-light rounded-3 p-3 h-100">
+                          <i className="fa-solid fa-list text-primary fs-5"></i>
+                          <p className="small text-secondary mt-2 mb-1">
+                            Ingredients
+                          </p>
+                          <strong>{ingredients.length}</strong>
+                        </div>
+                      </div>
+
+                      <div className="col-6 col-md-4">
+                        <div className="bg-light rounded-3 p-3 h-100">
+                          <i className="fa-solid fa-list-check text-success fs-5"></i>
+                          <p className="small text-secondary mt-2 mb-1">
+                            Steps
+                          </p>
+                          <strong>{instructions.length}</strong>
                         </div>
                       </div>
                     </div>
 
-                    <div className="placeholder-glow mb-3">
-                      <span className="placeholder col-4 py-2"></span>
-                    </div>
-
-                    <div className="placeholder-glow">
-                      <span className="placeholder col-12"></span>
-                      <span className="placeholder col-10"></span>
-                      <span className="placeholder col-8"></span>
+                    <div className="alert alert-primary mb-0">
+                      <i className="fa-solid fa-circle-info me-2"></i>
+                      Follow the instructions below to prepare this recipe.
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ) : food ? (
-            /* =====================================================
-               FOOD DETAILS
-            ===================================================== */
 
-            <>
-              <div
-                className="bg-white overflow-hidden"
-                style={{
-                  borderRadius: "28px",
-                  border: "1px solid #E5E7EB",
-                  boxShadow: "0 25px 70px rgba(15,23,42,0.08)",
-                }}
-              >
-                <div className="row g-0">
-                  {/* =================================================
-                      IMAGE
-                  ================================================= */}
+              {/* INGREDIENTS */}
+              <div className="card-body p-4 p-md-5 border-top">
+                <h3 className="fw-bold mb-4">
+                  <i className="fa-solid fa-basket-shopping text-primary me-2"></i>
+                  Ingredients
+                </h3>
 
-                  <div className="col-lg-5">
-                    <div
-                      style={{
-                        height: "100%",
-                        minHeight: "560px",
-                        position: "relative",
-                        overflow: "hidden",
-                        background: "#111827",
-                      }}
-                    >
-                      <img
-                        src={food.image}
-                        alt={food.name}
-                        className="w-100 h-100"
-                        style={{
-                          minHeight: "560px",
-                          objectFit: "cover",
-                          display: "block",
-                        }}
-                      />
-
-                      {/* IMAGE OVERLAY */}
-
-                      <div
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          background:
-                            "linear-gradient(to top, rgba(15,23,42,0.82), rgba(15,23,42,0.05) 55%, rgba(15,23,42,0.12))",
-                        }}
-                      ></div>
-
-                      {/* IMAGE LABEL */}
-
-                      <div
-                        style={{
-                          position: "absolute",
-                          top: "25px",
-                          left: "25px",
-                          background: "rgba(255,255,255,0.94)",
-                          color: "#111827",
-                          borderRadius: "50px",
-                          padding: "9px 15px",
-                          fontSize: "11px",
-                          fontWeight: "800",
-                          letterSpacing: "0.5px",
-                          boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
-                        }}
-                      >
-                        <i
-                          className="fa-solid fa-camera-retro me-2"
-                          style={{ color: "#4F46E5" }}
-                        ></i>
-                        RECIPE
-                      </div>
-
-                      {/* BOTTOM IMAGE INFO */}
-
-                      <div
-                        style={{
-                          position: "absolute",
-                          left: "25px",
-                          right: "25px",
-                          bottom: "25px",
-                        }}
-                      >
-                        <div
-                          className="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill mb-3"
-                          style={{
-                            background: "rgba(255,255,255,0.14)",
-                            border: "1px solid rgba(255,255,255,0.22)",
-                            color: "#FFFFFF",
-                            backdropFilter: "blur(10px)",
-                            WebkitBackdropFilter: "blur(10px)",
-                            fontSize: "12px",
-                            fontWeight: "700",
-                          }}
-                        >
-                          <i className="fa-solid fa-earth-americas"></i>
-                          {food.cuisine}
-                        </div>
-
-                        <h2
-                          className="text-white fw-bold mb-2"
-                          style={{
-                            fontSize: "clamp(28px, 4vw, 43px)",
-                            letterSpacing: "-1.5px",
-                            lineHeight: "1.08",
-                          }}
-                        >
-                          {food.name}
-                        </h2>
-
-                        <div
-                          className="d-flex align-items-center gap-2"
-                          style={{
-                            color: "#E5E7EB",
-                            fontSize: "13px",
-                          }}
-                        >
-                          <span
-                            className="d-flex align-items-center gap-1"
-                            style={{ color: "#FBBF24" }}
-                          >
-                            <i className="fa-solid fa-star"></i>
-                            {food.rating}
+                {ingredients.length > 0 ? (
+                  <div className="row g-3">
+                    {ingredients.map((ingredient, index) => (
+                      <div className="col-md-6" key={`${index}-${ingredient}`}>
+                        <div className="d-flex align-items-start gap-3 border rounded-3 p-3 h-100">
+                          <span className="badge bg-primary rounded-circle p-2">
+                            {index + 1}
                           </span>
-
-                          <span style={{ color: "#9CA3AF" }}>•</span>
-
-                          <span>{food.difficulty}</span>
+                          <span className="text-dark">{ingredient}</span>
                         </div>
                       </div>
-                    </div>
+                    ))}
                   </div>
+                ) : (
+                  <p className="text-secondary">
+                    Ingredient information is not available.
+                  </p>
+                )}
+              </div>
 
-                  {/* =================================================
-                      DETAILS
-                  ================================================= */}
+              {/* INSTRUCTIONS */}
+              <div className="card-body p-4 p-md-5 border-top">
+                <h3 className="fw-bold mb-4">
+                  <i className="fa-solid fa-list-check text-primary me-2"></i>
+                  Cooking Instructions
+                </h3>
 
-                  <div className="col-lg-7">
-                    <div className="p-4 p-md-5">
-                      {/* TOP */}
-
-                      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-                        <div>
-                          <div
-                            style={{
-                              color: "#9CA3AF",
-                              fontSize: "10px",
-                              fontWeight: "800",
-                              letterSpacing: "1.7px",
-                              marginBottom: "7px",
-                            }}
-                          >
-                            RECIPE OVERVIEW
-                          </div>
-
-                          <h3
-                            className="fw-bold mb-0"
-                            style={{
-                              color: "#111827",
-                              fontSize: "25px",
-                              letterSpacing: "-0.7px",
-                            }}
-                          >
-                            Everything you need.
-                          </h3>
-                        </div>
-
-                        <div
-                          className="d-flex align-items-center gap-2 px-3 py-2 rounded-pill"
-                          style={{
-                            background: "#FFF7ED",
-                            color: "#EA580C",
-                            fontSize: "12px",
-                            fontWeight: "800",
-                          }}
-                        >
-                          <i className="fa-solid fa-star"></i>
-                          {food.rating} Rating
-                        </div>
-                      </div>
-
-                      {/* INFO GRID */}
-
-                      <div className="row g-3 mb-5">
-                        {/* DIFFICULTY */}
-
-                        <div className="col-6 col-md-4">
-                          <div
-                            className="p-3 h-100 rounded-4"
-                            style={{
-                              background: "#F7F8FC",
-                              border: "1px solid #E5E7EB",
-                            }}
-                          >
-                            <div
-                              className="d-flex align-items-center justify-content-center rounded-3 mb-3"
-                              style={{
-                                width: "38px",
-                                height: "38px",
-                                background: "#EEF4FF",
-                                color: "#2563EB",
-                              }}
-                            >
-                              <i className="fa-solid fa-gauge-high"></i>
-                            </div>
-
-                            <small
-                              style={{
-                                color: "#9CA3AF",
-                                fontSize: "10px",
-                                fontWeight: "700",
-                                textTransform: "uppercase",
-                                letterSpacing: "0.6px",
-                              }}
-                            >
-                              Difficulty
-                            </small>
-
-                            <div
-                              className="fw-bold mt-1"
-                              style={{
-                                color: "#111827",
-                                fontSize: "14px",
-                              }}
-                            >
-                              {food.difficulty}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* PREP TIME */}
-
-                        <div className="col-6 col-md-4">
-                          <div
-                            className="p-3 h-100 rounded-4"
-                            style={{
-                              background: "#F7F8FC",
-                              border: "1px solid #E5E7EB",
-                            }}
-                          >
-                            <div
-                              className="d-flex align-items-center justify-content-center rounded-3 mb-3"
-                              style={{
-                                width: "38px",
-                                height: "38px",
-                                background: "#EEF2FF",
-                                color: "#4F46E5",
-                              }}
-                            >
-                              <i className="fa-regular fa-clock"></i>
-                            </div>
-
-                            <small
-                              style={{
-                                color: "#9CA3AF",
-                                fontSize: "10px",
-                                fontWeight: "700",
-                                textTransform: "uppercase",
-                                letterSpacing: "0.6px",
-                              }}
-                            >
-                              Prep Time
-                            </small>
-
-                            <div
-                              className="fw-bold mt-1"
-                              style={{
-                                color: "#111827",
-                                fontSize: "14px",
-                              }}
-                            >
-                              {food.prepTimeMinutes} min
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* COOK TIME */}
-
-                        <div className="col-6 col-md-4">
-                          <div
-                            className="p-3 h-100 rounded-4"
-                            style={{
-                              background: "#F7F8FC",
-                              border: "1px solid #E5E7EB",
-                            }}
-                          >
-                            <div
-                              className="d-flex align-items-center justify-content-center rounded-3 mb-3"
-                              style={{
-                                width: "38px",
-                                height: "38px",
-                                background: "#F3E8FF",
-                                color: "#7C3AED",
-                              }}
-                            >
-                              <i className="fa-solid fa-fire-burner"></i>
-                            </div>
-
-                            <small
-                              style={{
-                                color: "#9CA3AF",
-                                fontSize: "10px",
-                                fontWeight: "700",
-                                textTransform: "uppercase",
-                                letterSpacing: "0.6px",
-                              }}
-                            >
-                              Cook Time
-                            </small>
-
-                            <div
-                              className="fw-bold mt-1"
-                              style={{
-                                color: "#111827",
-                                fontSize: "14px",
-                              }}
-                            >
-                              {food.cookTimeMinutes} min
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* SERVINGS */}
-
-                        <div className="col-6 col-md-4">
-                          <div
-                            className="p-3 h-100 rounded-4"
-                            style={{
-                              background: "#F7F8FC",
-                              border: "1px solid #E5E7EB",
-                            }}
-                          >
-                            <div
-                              className="d-flex align-items-center justify-content-center rounded-3 mb-3"
-                              style={{
-                                width: "38px",
-                                height: "38px",
-                                background: "#ECFDF5",
-                                color: "#059669",
-                              }}
-                            >
-                              <i className="fa-solid fa-users"></i>
-                            </div>
-
-                            <small
-                              style={{
-                                color: "#9CA3AF",
-                                fontSize: "10px",
-                                fontWeight: "700",
-                                textTransform: "uppercase",
-                                letterSpacing: "0.6px",
-                              }}
-                            >
-                              Servings
-                            </small>
-
-                            <div
-                              className="fw-bold mt-1"
-                              style={{
-                                color: "#111827",
-                                fontSize: "14px",
-                              }}
-                            >
-                              {food.servings} People
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* CALORIES */}
-
-                        <div className="col-6 col-md-4">
-                          <div
-                            className="p-3 h-100 rounded-4"
-                            style={{
-                              background: "#F7F8FC",
-                              border: "1px solid #E5E7EB",
-                            }}
-                          >
-                            <div
-                              className="d-flex align-items-center justify-content-center rounded-3 mb-3"
-                              style={{
-                                width: "38px",
-                                height: "38px",
-                                background: "#FFF7ED",
-                                color: "#EA580C",
-                              }}
-                            >
-                              <i className="fa-solid fa-bolt"></i>
-                            </div>
-
-                            <small
-                              style={{
-                                color: "#9CA3AF",
-                                fontSize: "10px",
-                                fontWeight: "700",
-                                textTransform: "uppercase",
-                                letterSpacing: "0.6px",
-                              }}
-                            >
-                              Calories
-                            </small>
-
-                            <div
-                              className="fw-bold mt-1"
-                              style={{
-                                color: "#111827",
-                                fontSize: "14px",
-                              }}
-                            >
-                              {food.caloriesPerServing} cal
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* CUISINE */}
-
-                        <div className="col-6 col-md-4">
-                          <div
-                            className="p-3 h-100 rounded-4"
-                            style={{
-                              background: "#F7F8FC",
-                              border: "1px solid #E5E7EB",
-                            }}
-                          >
-                            <div
-                              className="d-flex align-items-center justify-content-center rounded-3 mb-3"
-                              style={{
-                                width: "38px",
-                                height: "38px",
-                                background: "#FDF2F8",
-                                color: "#DB2777",
-                              }}
-                            >
-                              <i className="fa-solid fa-earth-americas"></i>
-                            </div>
-
-                            <small
-                              style={{
-                                color: "#9CA3AF",
-                                fontSize: "10px",
-                                fontWeight: "700",
-                                textTransform: "uppercase",
-                                letterSpacing: "0.6px",
-                              }}
-                            >
-                              Cuisine
-                            </small>
-
-                            <div
-                              className="fw-bold mt-1"
-                              style={{
-                                color: "#111827",
-                                fontSize: "14px",
-                              }}
-                            >
-                              {food.cuisine}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* =================================================
-                          INGREDIENTS
-                      ================================================= */}
-
-                      <div className="mb-5">
-                        <div className="d-flex align-items-center gap-3 mb-3">
-                          <div
-                            className="d-flex align-items-center justify-content-center rounded-3"
-                            style={{
-                              width: "40px",
-                              height: "40px",
-                              background: brandGradient,
-                              color: "#FFFFFF",
-                              boxShadow: "0 8px 20px rgba(79,70,229,0.2)",
-                            }}
-                          >
-                            <i className="fa-solid fa-basket-shopping"></i>
-                          </div>
-
-                          <div>
-                            <small
-                              style={{
-                                color: "#9CA3AF",
-                                fontSize: "10px",
-                                fontWeight: "800",
-                                letterSpacing: "1.4px",
-                              }}
-                            >
-                              WHAT YOU NEED
-                            </small>
-
-                            <h4
-                              className="fw-bold mb-0"
-                              style={{
-                                color: "#111827",
-                                fontSize: "21px",
-                              }}
-                            >
-                              Ingredients
-                            </h4>
-                          </div>
-                        </div>
-
-                        <div
-                          className="p-3 p-md-4 rounded-4"
-                          style={{
-                            background: "#F7F8FC",
-                            border: "1px solid #E5E7EB",
-                          }}
-                        >
-                          <div className="row g-2">
-                            {food.ingredients.map((ingredient, index) => {
-                              return (
-                                <div className="col-12 col-md-6" key={index}>
-                                  <div
-                                    className="d-flex align-items-start gap-2 p-2 rounded-3"
-                                    style={{
-                                      background: "#FFFFFF",
-                                      border: "1px solid #E5E7EB",
-                                    }}
-                                  >
-                                    <span
-                                      className="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
-                                      style={{
-                                        width: "24px",
-                                        height: "24px",
-                                        background: "#EEF4FF",
-                                        color: "#2563EB",
-                                        fontSize: "10px",
-                                        fontWeight: "800",
-                                      }}
-                                    >
-                                      {index + 1}
-                                    </span>
-
-                                    <span
-                                      style={{
-                                        color: "#374151",
-                                        fontSize: "13px",
-                                        lineHeight: "1.5",
-                                      }}
-                                    >
-                                      {ingredient}
-                                    </span>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* =================================================
-                          INSTRUCTIONS
-                      ================================================= */}
-
-                      <div className="mb-4">
-                        <div className="d-flex align-items-center gap-3 mb-3">
-                          <div
-                            className="d-flex align-items-center justify-content-center rounded-3"
-                            style={{
-                              width: "40px",
-                              height: "40px",
-                              background: "#111827",
-                              color: "#FFFFFF",
-                            }}
-                          >
-                            <i className="fa-solid fa-list-check"></i>
-                          </div>
-
-                          <div>
-                            <small
-                              style={{
-                                color: "#9CA3AF",
-                                fontSize: "10px",
-                                fontWeight: "800",
-                                letterSpacing: "1.4px",
-                              }}
-                            >
-                              STEP BY STEP
-                            </small>
-
-                            <h4
-                              className="fw-bold mb-0"
-                              style={{
-                                color: "#111827",
-                                fontSize: "21px",
-                              }}
-                            >
-                              Instructions
-                            </h4>
-                          </div>
-                        </div>
-
-                        <div>
-                          {food.instructions.map((instruction, index) => {
-                            return (
-                              <div className="d-flex gap-3 mb-3" key={index}>
-                                <div
-                                  className="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
-                                  style={{
-                                    width: "34px",
-                                    height: "34px",
-                                    background: "#EEF4FF",
-                                    color: "#2563EB",
-                                    fontSize: "12px",
-                                    fontWeight: "800",
-                                  }}
-                                >
-                                  {index + 1}
-                                </div>
-
-                                <div
-                                  className="flex-grow-1 p-3 rounded-4"
-                                  style={{
-                                    background: "#FFFFFF",
-                                    border: "1px solid #E5E7EB",
-                                  }}
-                                >
-                                  <p
-                                    className="mb-0"
-                                    style={{
-                                      color: "#4B5563",
-                                      fontSize: "13px",
-                                      lineHeight: "1.7",
-                                    }}
-                                  >
-                                    {instruction}
-                                  </p>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* =================================================
-                          ACTIONS
-                      ================================================= */}
-
+                {instructions.length > 0 ? (
+                  <div className="d-flex flex-column gap-3">
+                    {instructions.map((instruction, index) => (
                       <div
-                        className="d-flex flex-wrap gap-2 pt-3"
-                        style={{
-                          borderTop: "1px solid #E5E7EB",
-                        }}
+                        className="d-flex align-items-start gap-3"
+                        key={`${index}-${instruction}`}
                       >
-                        <Link
-                          to="/Food"
-                          className="btn rounded-pill px-4 py-2 text-decoration-none"
-                          style={{
-                            background: brandGradient,
-                            color: "#FFFFFF",
-                            border: "none",
-                            fontSize: "13px",
-                            fontWeight: "700",
-                            boxShadow: "0 8px 22px rgba(79,70,229,0.22)",
-                          }}
+                        <span
+                          className="badge bg-dark rounded-circle p-3"
+                          style={{ minWidth: "40px" }}
                         >
-                          <i className="fa-solid fa-arrow-left me-2"></i>
-                          Back to Food
-                        </Link>
+                          {index + 1}
+                        </span>
 
-                        <button
-                          className="btn rounded-pill px-4 py-2"
-                          type="button"
-                          onClick={() => {
-                            fetch(apiurl, {
-                              method: "DELETE",
-                            })
-                              .then((res) => res.json())
-                              .then((res) => navigate("/Food"));
-                          }}
-                          style={{
-                            background: "#FFF1F2",
-                            color: "#DC2626",
-                            border: "1px solid #FECDD3",
-                            fontSize: "13px",
-                            fontWeight: "700",
-                          }}
-                        >
-                          <i className="fa-solid fa-trash-can me-2"></i>
-                          Delete Recipe
-                        </button>
+                        <div className="bg-light rounded-3 p-3 flex-grow-1">
+                          <p className="mb-0 text-secondary">
+                            {instruction}
+                          </p>
+                        </div>
                       </div>
-                    </div>
+                    ))}
                   </div>
-                </div>
+                ) : (
+                  <p className="text-secondary">
+                    Cooking instructions are not available.
+                  </p>
+                )}
               </div>
 
-              {/* =======================================================
-                  BOTTOM DARK SECTION
-              ======================================================= */}
+              {/* ACTION BUTTONS */}
+              <div className="card-footer bg-white border-top p-4 p-md-5">
+                <div className="d-flex flex-wrap gap-2">
+                  <Link to="/Food" className="btn btn-primary rounded-pill px-4">
+                    <i className="fa-solid fa-arrow-left me-2"></i>
+                    Back to Recipes
+                  </Link>
 
-              <div className="row g-3 mt-4">
-                <div className="col-md-4">
-                  <div
-                    className="h-100 p-4 rounded-4"
-                    style={{
-                      background: "#111827",
-                      color: "#FFFFFF",
-                    }}
+                  <button
+                    type="button"
+                    className="btn btn-outline-danger rounded-pill px-4"
+                    onClick={deleteFood}
+                    disabled={deleting}
                   >
-                    <div
-                      className="d-flex align-items-center justify-content-center rounded-3 mb-3"
-                      style={{
-                        width: "42px",
-                        height: "42px",
-                        background: "rgba(37,99,235,0.18)",
-                        color: "#93C5FD",
-                      }}
-                    >
-                      <i className="fa-solid fa-kitchen-set"></i>
-                    </div>
-
-                    <h5 className="fw-bold mb-2">Cook with confidence.</h5>
-
-                    <p
-                      className="mb-0"
-                      style={{
-                        color: "#9CA3AF",
-                        fontSize: "13px",
-                        lineHeight: "1.7",
-                      }}
-                    >
-                      Follow every ingredient and instruction step to recreate
-                      the recipe with ease.
-                    </p>
-                  </div>
+                    {deleting ? (
+                      <>
+                        <span
+                          className="spinner-border spinner-border-sm me-2"
+                          aria-hidden="true"
+                        ></span>
+                        Deleting...
+                      </>
+                    ) : (
+                      <>
+                        <i className="fa-solid fa-trash-can me-2"></i>
+                        Delete Recipe
+                      </>
+                    )}
+                  </button>
                 </div>
 
-                <div className="col-md-4">
-                  <div
-                    className="h-100 p-4 rounded-4"
-                    style={{
-                      background: "#FFFFFF",
-                      border: "1px solid #E5E7EB",
-                    }}
-                  >
-                    <div
-                      className="d-flex align-items-center justify-content-center rounded-3 mb-3"
-                      style={{
-                        width: "42px",
-                        height: "42px",
-                        background: "#F3E8FF",
-                        color: "#7C3AED",
-                      }}
-                    >
-                      <i className="fa-solid fa-clock"></i>
-                    </div>
-
-                    <h5 className="fw-bold mb-2" style={{ color: "#111827" }}>
-                      Plan your time.
-                    </h5>
-
-                    <p
-                      className="mb-0"
-                      style={{
-                        color: "#6B7280",
-                        fontSize: "13px",
-                        lineHeight: "1.7",
-                      }}
-                    >
-                      Prep and cooking times help you plan the complete recipe
-                      before you start.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="col-md-4">
-                  <div
-                    className="h-100 p-4 rounded-4"
-                    style={{
-                      background: brandGradient,
-                      color: "#FFFFFF",
-                    }}
-                  >
-                    <div
-                      className="d-flex align-items-center justify-content-center rounded-3 mb-3"
-                      style={{
-                        width: "42px",
-                        height: "42px",
-                        background: "rgba(255,255,255,0.14)",
-                      }}
-                    >
-                      <i className="fa-solid fa-heart"></i>
-                    </div>
-
-                    <h5 className="fw-bold mb-2">Discover more.</h5>
-
-                    <p
-                      className="mb-0"
-                      style={{
-                        color: "rgba(255,255,255,0.75)",
-                        fontSize: "13px",
-                        lineHeight: "1.7",
-                      }}
-                    >
-                      Explore more recipes and find something new to cook every
-                      day.
-                    </p>
-                  </div>
-                </div>
+                <p className="text-secondary small mt-3 mb-0">
+                  Note: DummyJSON is a demo API. Delete requests are simulated;
+                  changes may not persist permanently.
+                </p>
               </div>
-            </>
-          ) : (
-            /* =====================================================
-               NOT FOUND
-            ===================================================== */
-
-            <div
-              className="bg-white text-center p-5 rounded-4"
-              style={{
-                border: "1px solid #E5E7EB",
-                boxShadow: "0 15px 45px rgba(15,23,42,0.06)",
-              }}
-            >
-              <div
-                className="d-flex align-items-center justify-content-center rounded-circle mx-auto mb-4"
-                style={{
-                  width: "70px",
-                  height: "70px",
-                  background: "#FEF2F2",
-                  color: "#DC2626",
-                  fontSize: "25px",
-                }}
-              >
-                <i className="fa-solid fa-utensils"></i>
-              </div>
-
-              <h3 className="fw-bold mb-2" style={{ color: "#111827" }}>
-                Food not found.
-              </h3>
-
-              <p
-                className="mb-4"
-                style={{
-                  color: "#6B7280",
-                  fontSize: "14px",
-                }}
-              >
-                The recipe you're looking for could not be found.
-              </p>
-
-              <Link
-                to="/Food"
-                className="btn rounded-pill px-4 py-2 text-decoration-none"
-                style={{
-                  background: brandGradient,
-                  color: "#FFFFFF",
-                  border: "none",
-                  fontSize: "13px",
-                  fontWeight: "700",
-                }}
-              >
-                <i className="fa-solid fa-arrow-left me-2"></i>
-                Back to Food
-              </Link>
             </div>
-          )}
-        </div>
+          </>
+        )}
       </div>
-    </>
+    </div>
   );
 }
 
