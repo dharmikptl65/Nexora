@@ -8,6 +8,9 @@ function Signup() {
   const [lastName, setLastName] = useState("");
   const [signupLoading, setSignupLoading] = useState(false);
 
+  const [firstNameError, setFirstNameError] = useState("");
+  const [lastNameError, setLastNameError] = useState("");
+
   const brandGradient =
     "linear-gradient(135deg, #2563EB 0%, #4F46E5 55%, #7C3AED 100%)";
 
@@ -22,25 +25,88 @@ function Signup() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    const first = firstName.trim().replace(/\s+/g, " ");
+    const last = lastName.trim().replace(/\s+/g, " ");
+
+    // Allow letters, spaces, hyphens and apostrophes.
+    const namePattern = /^[A-Za-z]+(?:[ '-][A-Za-z]+)*$/;
+
+    let isValid = true;
+
+    setFirstNameError("");
+    setLastNameError("");
+
+    if (!first) {
+      setFirstNameError("First name is required.");
+      isValid = false;
+    } else if (first.length < 2) {
+      setFirstNameError("First name must contain at least 2 characters.");
+      isValid = false;
+    } else if (!namePattern.test(first)) {
+      setFirstNameError(
+        "Use letters only. Numbers and special symbols are not allowed.",
+      );
+      isValid = false;
+    }
+
+    if (!last) {
+      setLastNameError("Last name is required.");
+      isValid = false;
+    } else if (last.length < 2) {
+      setLastNameError("Last name must contain at least 2 characters.");
+      isValid = false;
+    } else if (!namePattern.test(last)) {
+      setLastNameError(
+        "Use letters only. Numbers and special symbols are not allowed.",
+      );
+      isValid = false;
+    }
+
+    if (!isValid) return;
+
     setSignupLoading(true);
 
     const userData = {
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
+      firstName: first,
+      lastName: last,
     };
 
     setTimeout(() => {
       localStorage.setItem("signupUser", JSON.stringify(userData));
-
       navigate("/");
-    }, 5000);
+    }, 1000);
+  };
+
+  const inputStyle = {
+    height: "50px",
+    borderRadius: "14px",
+    border: "1px solid #DCE3EF",
+    background: "#F9FAFB",
+    paddingLeft: "43px",
+    paddingRight: "15px",
+    color: "#111827",
+    fontSize: "14px",
+    boxShadow: "none",
+    transition: "all 0.2s ease",
+  };
+
+  const labelStyle = {
+    color: "#374151",
+    fontSize: "12px",
+    fontWeight: "700",
+  };
+
+  const iconStyle = {
+    left: "15px",
+    top: "50%",
+    transform: "translateY(-50%)",
+    color: "#9CA3AF",
+    fontSize: "14px",
   };
 
   return (
     <>
-      {/* =========================================================
-          SIGNUP PAGE
-      ========================================================= */}
+      {/* SIGNUP PAGE */}
 
       <div
         style={{
@@ -86,9 +152,29 @@ function Signup() {
         <div className="container position-relative" style={{ zIndex: 2 }}>
           <div className="row justify-content-center">
             <div className="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
-              {/* =================================================
-                  SIGNUP CARD
-              ================================================= */}
+              {/* SIGNUP CARD */}
+
+              {/* BACK BUTTON - OUTSIDE THE SIGNUP CARD */}
+
+              <div className="mb-3">
+                <button
+                  type="button"
+                  onClick={() => navigate(-1)}
+                  className="btn d-inline-flex align-items-center gap-2 rounded-pill"
+                  style={{
+                    background: "#FFFFFF",
+                    color: "#374151",
+                    border: "1px solid #E5E7EB",
+                    padding: "10px 18px",
+                    fontSize: "13px",
+                    fontWeight: "600",
+                    boxShadow: "0 4px 12px rgba(15,23,42,0.05)",
+                  }}
+                >
+                  <i className="fa-solid fa-arrow-left"></i>
+                  Back
+                </button>
+              </div>
 
               <div
                 style={{
@@ -99,9 +185,7 @@ function Signup() {
                   boxShadow: "0 25px 70px rgba(15,23,42,0.10)",
                 }}
               >
-                {/* =================================================
-                    TOP VISUAL
-                ================================================= */}
+                {/* TOP VISUAL - UNCHANGED */}
 
                 <div
                   style={{
@@ -222,9 +306,7 @@ function Signup() {
                   </div>
                 </div>
 
-                {/* =================================================
-                    FORM CONTENT
-                ================================================= */}
+                {/* FORM CONTENT */}
 
                 <div className="p-4 p-md-5">
                   {/* HEADING */}
@@ -267,22 +349,16 @@ function Signup() {
                     </p>
                   </div>
 
-                  {/* =================================================
-                      FORM
-                  ================================================= */}
+                  {/* FORM */}
 
-                  <form onSubmit={handleSubmit}>
+                  <form onSubmit={handleSubmit} noValidate>
                     {/* FIRST NAME */}
 
                     <div className="mb-3">
                       <label
                         htmlFor="firstName"
                         className="form-label mb-2"
-                        style={{
-                          color: "#374151",
-                          fontSize: "12px",
-                          fontWeight: "700",
-                        }}
+                        style={labelStyle}
                       >
                         First Name
                       </label>
@@ -290,37 +366,42 @@ function Signup() {
                       <div className="position-relative">
                         <i
                           className="fa-regular fa-user position-absolute"
-                          style={{
-                            left: "15px",
-                            top: "50%",
-                            transform: "translateY(-50%)",
-                            color: "#9CA3AF",
-                            fontSize: "14px",
-                          }}
+                          style={iconStyle}
                         ></i>
 
                         <input
                           type="text"
                           id="firstName"
+                          name="firstName"
                           className="form-control"
                           placeholder="Enter first name"
                           value={firstName}
                           onChange={(e) => {
                             setFirstName(e.target.value);
+                            setFirstNameError("");
                           }}
-                          required
+                          maxLength={50}
+                          autoComplete="given-name"
+                          aria-invalid={Boolean(firstNameError)}
+                          aria-describedby={
+                            firstNameError ? "firstNameError" : undefined
+                          }
                           style={{
-                            height: "48px",
-                            borderRadius: "13px",
-                            border: "1px solid #E5E7EB",
-                            paddingLeft: "43px",
-                            paddingRight: "15px",
-                            color: "#111827",
-                            fontSize: "13px",
-                            boxShadow: "none",
+                            ...inputStyle,
+                            borderColor: firstNameError ? "#DC2626" : "#DCE3EF",
                           }}
                         />
                       </div>
+
+                      {firstNameError && (
+                        <div
+                          id="firstNameError"
+                          className="text-danger mt-2"
+                          style={{ fontSize: "12px" }}
+                        >
+                          {firstNameError}
+                        </div>
+                      )}
                     </div>
 
                     {/* LAST NAME */}
@@ -329,11 +410,7 @@ function Signup() {
                       <label
                         htmlFor="lastName"
                         className="form-label mb-2"
-                        style={{
-                          color: "#374151",
-                          fontSize: "12px",
-                          fontWeight: "700",
-                        }}
+                        style={labelStyle}
                       >
                         Last Name
                       </label>
@@ -341,37 +418,42 @@ function Signup() {
                       <div className="position-relative">
                         <i
                           className="fa-regular fa-id-card position-absolute"
-                          style={{
-                            left: "15px",
-                            top: "50%",
-                            transform: "translateY(-50%)",
-                            color: "#9CA3AF",
-                            fontSize: "14px",
-                          }}
+                          style={iconStyle}
                         ></i>
 
                         <input
                           type="text"
                           id="lastName"
+                          name="lastName"
                           className="form-control"
                           placeholder="Enter last name"
                           value={lastName}
                           onChange={(e) => {
                             setLastName(e.target.value);
+                            setLastNameError("");
                           }}
-                          required
+                          maxLength={50}
+                          autoComplete="family-name"
+                          aria-invalid={Boolean(lastNameError)}
+                          aria-describedby={
+                            lastNameError ? "lastNameError" : undefined
+                          }
                           style={{
-                            height: "48px",
-                            borderRadius: "13px",
-                            border: "1px solid #E5E7EB",
-                            paddingLeft: "43px",
-                            paddingRight: "15px",
-                            color: "#111827",
-                            fontSize: "13px",
-                            boxShadow: "none",
+                            ...inputStyle,
+                            borderColor: lastNameError ? "#DC2626" : "#DCE3EF",
                           }}
                         />
                       </div>
+
+                      {lastNameError && (
+                        <div
+                          id="lastNameError"
+                          className="text-danger mt-2"
+                          style={{ fontSize: "12px" }}
+                        >
+                          {lastNameError}
+                        </div>
+                      )}
                     </div>
 
                     {/* SIGNUP BUTTON */}
@@ -381,13 +463,14 @@ function Signup() {
                       className="btn w-100 rounded-pill"
                       disabled={signupLoading}
                       style={{
-                        height: "48px",
+                        height: "50px",
                         background: brandGradient,
                         color: "#FFFFFF",
                         border: "none",
-                        fontSize: "13px",
+                        fontSize: "14px",
                         fontWeight: "700",
-                        boxShadow: "0 10px 25px rgba(79,70,229,0.25)",
+                        boxShadow: "0 8px 20px rgba(79,70,229,0.22)",
+                        transition: "all 0.2s ease",
                       }}
                     >
                       {signupLoading ? (
@@ -395,6 +478,7 @@ function Signup() {
                           <span
                             className="spinner-border spinner-border-sm me-2"
                             role="status"
+                            aria-hidden="true"
                           ></span>
                           Creating Account...
                         </>
@@ -424,9 +508,7 @@ function Signup() {
                 </div>
               </div>
 
-              {/* =================================================
-                  FOOT NOTE
-              ================================================= */}
+              {/* FOOT NOTE */}
 
               <p
                 className="text-center mt-4 mb-0"

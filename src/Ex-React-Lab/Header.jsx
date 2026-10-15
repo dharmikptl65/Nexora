@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 
@@ -8,8 +7,20 @@ function Header() {
 
   const [search, setSearch] = useState("");
   const [showSearch, setShowSearch] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
 
   const user = localStorage.getItem("signupUser");
+  let userData = null;
+
+  try {
+    userData = user ? JSON.parse(user) : null;
+  } catch {
+    userData = null;
+  }
+
+  const fullName = userData
+    ? `${userData.firstName || ""} ${userData.lastName || ""}`.trim()
+    : "";
 
   const isActive = (path) => location.pathname === path;
 
@@ -28,7 +39,6 @@ function Header() {
   const isManageDataActive = managePaths.some(
     (path) =>
       location.pathname === path ||
-      location.pathname.startsWith(path + "/") ||
       location.pathname.startsWith(path + "/")
   );
 
@@ -118,12 +128,21 @@ function Header() {
 
   const handleLogout = () => {
     localStorage.removeItem("signupUser");
+    setShowProfile(false);
     navigate("/", { replace: true });
+  };
+
+  const handleAccountClick = () => {
+    if (user) {
+      setShowProfile((previous) => !previous);
+    } else {
+      navigate("/Signup");
+    }
   };
 
   return (
     <nav
-      className="navbar navbar-expand-lg sticky-top"
+      className="navbar navbar-expand-lg sticky-top py-1"
       style={{
         background: "rgba(255,255,255,0.95)",
         backdropFilter: "blur(16px)",
@@ -133,11 +152,11 @@ function Header() {
         zIndex: 1000,
       }}
     >
-      <div className="container-fluid px-3 px-md-4 px-lg-5">
+      <div className="container-fluid px-3 px-md-4 px-lg-5 align-items-center">
         {/* BRAND */}
 
         <Link
-          className="navbar-brand d-flex align-items-center gap-2 fw-bold"
+          className="navbar-brand d-flex align-items-center gap-2 fw-bold py-1 me-3"
           to="/"
           style={{
             color: "#111827",
@@ -173,22 +192,23 @@ function Header() {
         <div className="collapse navbar-collapse" id="navbarNavDropdown">
           <ul
             className="navbar-nav align-items-lg-center w-100"
-            style={{ gap: "4px" }}
+            style={{ gap: "2px" }}
           >
             {/* DISCOVER */}
 
             <li className="nav-item">
               <Link
-                className={`nav-link px-3 fw-semibold ${
+                className={`nav-link px-2 fw-semibold ${
                   isActive("/") ? "active text-primary" : ""
                 }`}
                 to="/"
                 style={{
                   color: isActive("/") ? undefined : "#374151",
-                  fontSize: "14px",
+                  fontSize: "13px",
+                  whiteSpace: "nowrap",
                 }}
               >
-                <i className="fa-solid fa-compass me-2"></i>
+                <i className="fa-solid fa-compass me-1"></i>
                 Discover
               </Link>
             </li>
@@ -197,16 +217,17 @@ function Header() {
 
             <li className="nav-item">
               <Link
-                className={`nav-link px-3 fw-semibold ${
+                className={`nav-link px-2 fw-semibold ${
                   isActive("/Community") ? "active text-primary" : ""
                 }`}
                 to="/Community"
                 style={{
                   color: isActive("/Community") ? undefined : "#374151",
-                  fontSize: "14px",
+                  fontSize: "13px",
+                  whiteSpace: "nowrap",
                 }}
               >
-                <i className="fa-solid fa-users me-2"></i>
+                <i className="fa-solid fa-users me-1"></i>
                 Community
               </Link>
             </li>
@@ -215,7 +236,7 @@ function Header() {
 
             <li className="nav-item dropdown">
               <button
-                className={`nav-link dropdown-toggle px-3 fw-semibold border-0 ${
+                className={`nav-link dropdown-toggle px-2 fw-semibold border-0 ${
                   isManageDataActive
                     ? "active text-primary bg-primary-subtle rounded-3"
                     : "bg-transparent"
@@ -225,10 +246,11 @@ function Header() {
                 aria-expanded="false"
                 style={{
                   color: isManageDataActive ? undefined : "#374151",
-                  fontSize: "14px",
+                  fontSize: "13px",
+                  whiteSpace: "nowrap",
                 }}
               >
-                <i className="fa-solid fa-folder-open me-2"></i>
+                <i className="fa-solid fa-folder-open me-1"></i>
                 Manage Data
               </button>
 
@@ -240,10 +262,7 @@ function Header() {
                 </li>
 
                 <li>
-                  <Link
-                    className="dropdown-item rounded-2 py-2"
-                    to="/Crud"
-                  >
+                  <Link className="dropdown-item rounded-2 py-2" to="/Crud">
                     <i className="fa-solid fa-user-graduate me-2 text-primary"></i>
                     Students CRUD
                   </Link>
@@ -270,10 +289,7 @@ function Header() {
                 </li>
 
                 <li>
-                  <Link
-                    className="dropdown-item rounded-2 py-2"
-                    to="/Food"
-                  >
+                  <Link className="dropdown-item rounded-2 py-2" to="/Food">
                     <i className="fa-solid fa-utensils me-2 text-primary"></i>
                     Food & Recipes
                   </Link>
@@ -296,28 +312,32 @@ function Header() {
             <li className="nav-item">
               <Link
                 to="/Admin"
-                className={`nav-link px-3 fw-semibold ${
+                className={`nav-link px-2 fw-semibold ${
                   isActive("/Admin") ? "active text-primary" : ""
                 }`}
                 style={{
                   color: isActive("/Admin") ? undefined : "#374151",
-                  fontSize: "14px",
+                  fontSize: "13px",
+                  whiteSpace: "nowrap",
                 }}
               >
-                <i className="fa-solid fa-chart-line me-2"></i>
+                <i className="fa-solid fa-chart-line me-1"></i>
                 Admin Dashboard
               </Link>
             </li>
 
             {/* RIGHT SIDE */}
 
-            <li className="nav-item ms-lg-auto mt-3 mt-lg-0 w-100">
-              <div className="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-3">
-                {/* SEARCH */}
+            <li className="nav-item ms-lg-auto mt-0">
+              <div className="d-flex flex-row align-items-center gap-2">
+                {/* MODERN SEARCH BAR */}
 
-                <div className="position-relative w-100">
+                <div
+                  className="position-relative"
+                  style={{ width: "240px", maxWidth: "100%" }}
+                >
                   <form
-                    className="d-flex align-items-center border rounded-pill px-3 py-2 bg-white w-100"
+                    className="d-flex align-items-center w-100"
                     role="search"
                     onSubmit={(e) => {
                       e.preventDefault();
@@ -326,13 +346,32 @@ function Header() {
                         handleSearch(filteredItems[0]);
                       }
                     }}
+                    style={{
+                      background: showSearch ? "#ffffff" : "#f8faff",
+                      border: showSearch
+                        ? "1px solid #818cf8"
+                        : "1px solid #e2e8f0",
+                      borderRadius: "14px",
+                      padding: "9px 12px",
+                      boxShadow: showSearch
+                        ? "0 0 0 3px rgba(99,102,241,0.10)"
+                        : "0 2px 5px rgba(15,23,42,0.02)",
+                      transition: "all 0.2s ease",
+                    }}
                   >
-                    <i className="fa-solid fa-magnifying-glass text-secondary me-2"></i>
+                    <i
+                      className="fa-solid fa-magnifying-glass me-2"
+                      style={{
+                        color: showSearch ? "#4f46e5" : "#64748b",
+                        fontSize: "14px",
+                        transition: "color 0.2s ease",
+                      }}
+                    ></i>
 
                     <input
                       type="search"
-                      className="form-control form-control-sm border-0 shadow-none p-0"
-                      placeholder="Search Nexora..."
+                      className="form-control border-0 shadow-none p-0"
+                      placeholder="Search anything..."
                       aria-label="Search Nexora pages"
                       value={search}
                       onFocus={() => setShowSearch(true)}
@@ -343,20 +382,32 @@ function Header() {
                       style={{
                         minWidth: 0,
                         background: "transparent",
+                        fontSize: "12px",
+                        color: "#1e293b",
                       }}
                     />
 
                     {search && (
                       <button
                         type="button"
-                        className="btn btn-sm p-0 border-0 text-secondary ms-2"
                         aria-label="Clear search"
                         onClick={() => {
                           setSearch("");
-                          setShowSearch(false);
+                          setShowSearch(true);
+                        }}
+                        className="d-flex align-items-center justify-content-center border-0 rounded-circle ms-2"
+                        style={{
+                          width: "23px",
+                          height: "23px",
+                          background: "#eef2ff",
+                          color: "#4f46e5",
+                          flexShrink: 0,
                         }}
                       >
-                        <i className="fa-solid fa-xmark"></i>
+                        <i
+                          className="fa-solid fa-xmark"
+                          style={{ fontSize: "12px" }}
+                        ></i>
                       </button>
                     )}
                   </form>
@@ -365,54 +416,141 @@ function Header() {
 
                   {showSearch && search.trim() && (
                     <div
-                      className="position-absolute top-100 start-0 mt-2 bg-white border rounded-4 shadow-lg p-2"
+                      className="position-absolute start-0 bg-white p-2"
                       style={{
-                        width: "min(320px, 100%)",
-                        maxHeight: "320px",
+                        top: "calc(100% + 10px)",
+                        width: "min(340px, 85vw)",
+                        maxHeight: "360px",
                         overflowY: "auto",
-                        zIndex: 1100,
+                        border: "1px solid #e5e7eb",
+                        borderRadius: "18px",
+                        boxShadow: "0 18px 45px rgba(15,23,42,0.14)",
+                        zIndex: 2000,
                       }}
                     >
-                      <div className="small text-secondary px-2 py-2">
-                        Search results
+                      <div className="d-flex align-items-center justify-content-between px-2 py-2">
+                        <span
+                          className="fw-bold"
+                          style={{
+                            fontSize: "12px",
+                            color: "#334155",
+                          }}
+                        >
+                          SEARCH RESULTS
+                        </span>
+
+                        <span
+                          className="rounded-pill px-2 py-1"
+                          style={{
+                            fontSize: "10px",
+                            background: "#eef2ff",
+                            color: "#4f46e5",
+                            fontWeight: "700",
+                          }}
+                        >
+                          {filteredItems.length} found
+                        </span>
                       </div>
+
+                      <div
+                        className="mb-2"
+                        style={{
+                          borderBottom: "1px solid #f1f5f9",
+                        }}
+                      ></div>
 
                       {filteredItems.length > 0 ? (
                         filteredItems.map((item) => (
                           <button
                             type="button"
                             key={item.path}
-                            className="btn btn-light w-100 text-start d-flex align-items-center gap-3 rounded-3 p-3 mb-1"
+                            className="w-100 d-flex align-items-center gap-3 text-start border-0 mb-1"
                             onClick={() => handleSearch(item)}
+                            style={{
+                              padding: "11px 10px",
+                              borderRadius: "12px",
+                              background: "transparent",
+                              transition: "background 0.15s ease",
+                            }}
+                            onMouseEnter={(e) => {
+                              e.currentTarget.style.background = "#f5f7ff";
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.background = "transparent";
+                            }}
                           >
                             <span
-                              className="d-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary flex-shrink-0"
+                              className="d-flex align-items-center justify-content-center flex-shrink-0"
                               style={{
-                                width: "40px",
-                                height: "40px",
+                                width: "42px",
+                                height: "42px",
+                                borderRadius: "13px",
+                                background: "#eef2ff",
+                                color: "#4f46e5",
+                                fontSize: "16px",
                               }}
                             >
                               <i className={`fa-solid ${item.icon}`}></i>
                             </span>
 
-                            <span className="text-start">
-                              <span className="d-block fw-semibold text-dark">
+                            <span
+                              className="flex-grow-1"
+                              style={{ minWidth: 0 }}
+                            >
+                              <span
+                                className="d-block fw-semibold text-truncate"
+                                style={{
+                                  fontSize: "13px",
+                                  color: "#1e293b",
+                                }}
+                              >
                                 {item.name}
                               </span>
-                              <span className="d-block small text-secondary">
+
+                              <span
+                                className="d-block text-truncate mt-1"
+                                style={{
+                                  fontSize: "11px",
+                                  color: "#64748b",
+                                }}
+                              >
                                 {item.description}
                               </span>
                             </span>
+
+                            <i
+                              className="fa-solid fa-arrow-up-right-from-square flex-shrink-0"
+                              style={{
+                                fontSize: "11px",
+                                color: "#94a3b8",
+                              }}
+                            ></i>
                           </button>
                         ))
                       ) : (
-                        <div className="text-center py-4">
-                          <i className="fa-solid fa-magnifying-glass fs-3 text-secondary mb-2"></i>
-                          <p className="fw-semibold mb-1">
+                        <div className="text-center py-4 px-3">
+                          <div
+                            className="d-flex align-items-center justify-content-center rounded-circle mx-auto mb-3"
+                            style={{
+                              width: "55px",
+                              height: "55px",
+                              background: "#f1f5f9",
+                              color: "#64748b",
+                              fontSize: "20px",
+                            }}
+                          >
+                            <i className="fa-solid fa-magnifying-glass"></i>
+                          </div>
+
+                          <h6
+                            className="fw-bold mb-1"
+                            style={{ color: "#1e293b" }}
+                          >
                             No results found
-                          </p>
-                          <p className="small text-secondary mb-0">
-                            Try another keyword.
+                          </h6>
+
+                          <p className="text-secondary small mb-0">
+                            Try searching with another keyword.
                           </p>
                         </div>
                       )}
@@ -420,17 +558,18 @@ function Header() {
                   )}
                 </div>
 
-                {/* ACCOUNT + LOGOUT */}
+                {/* ACCOUNT BUTTON + PROFILE POPUP */}
 
-                <div className="d-flex flex-row align-items-center gap-2 flex-shrink-0">
-                  <Link
+                <div className="position-relative d-flex justify-content-end flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleAccountClick}
                     className="d-flex align-items-center justify-content-center text-decoration-none"
-                    to={user ? "/Admin" : "/Signup"}
-                    aria-label={user ? "User Account" : "Sign Up"}
-                    title={user ? "User Account" : "Sign Up"}
+                    aria-label={user ? "Open profile" : "Login"}
+                    title={user ? "My Profile" : "Login"}
                     style={{
-                      width: "38px",
-                      height: "38px",
+                      width: "36px",
+                      height: "36px",
                       borderRadius: "50%",
                       background: "#F3F4F6",
                       border: "1px solid #E5E7EB",
@@ -438,25 +577,77 @@ function Header() {
                       flexShrink: 0,
                     }}
                   >
-                    <i className="fa-regular fa-user"></i>
-                  </Link>
+                    <i
+                      className={`fa-regular ${
+                        user ? "fa-circle-user" : "fa-user"
+                      }`}
+                      style={{ fontSize: "17px" }}
+                    ></i>
+                  </button>
 
-                  {user && (
-                    <button
-                      className="btn rounded-pill px-3 text-nowrap"
-                      type="button"
-                      onClick={handleLogout}
+                  {user && showProfile && (
+                    <div
+                      className="position-absolute bg-white rounded-4 shadow-lg p-3"
                       style={{
-                        background: "#111827",
-                        color: "#FFFFFF",
-                        border: "none",
-                        fontSize: "13px",
-                        fontWeight: "600",
+                        top: "calc(100% + 10px)",
+                        right: 0,
+                        width: "260px",
+                        border: "1px solid #E5E7EB",
+                        zIndex: 1200,
                       }}
                     >
-                      <i className="fa-solid fa-right-from-bracket me-2"></i>
-                      Logout
-                    </button>
+                      <div className="d-flex align-items-center gap-3 mb-3">
+                        <div
+                          className="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                          style={{
+                            width: "52px",
+                            height: "52px",
+                            background: "#EEF2FF",
+                            color: "#4F46E5",
+                            border: "1px solid #C7D2FE",
+                            fontSize: "23px",
+                          }}
+                        >
+                          <i className="fa-solid fa-user"></i>
+                        </div>
+
+                        <div style={{ minWidth: 0 }}>
+                          <div
+                            className="fw-bold text-dark text-break"
+                            style={{ fontSize: "15px" }}
+                          >
+                            {fullName || "Nexora User"}
+                          </div>
+
+                          <div
+                            className="text-secondary"
+                            style={{ fontSize: "12px" }}
+                          >
+                            My Profile
+                          </div>
+                        </div>
+                      </div>
+
+                      <div
+                        className="border-top pt-3"
+                        style={{ borderColor: "#E5E7EB" }}
+                      >
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="btn w-100 rounded-3 text-start"
+                          style={{
+                            background: "#FEF2F2",
+                            color: "#DC2626",
+                            fontSize: "13px",
+                            fontWeight: "600",
+                          }}
+                        >
+                          <i className="fa-solid fa-right-from-bracket me-2"></i>
+                          Logout
+                        </button>
+                      </div>
+                    </div>
                   )}
                 </div>
               </div>

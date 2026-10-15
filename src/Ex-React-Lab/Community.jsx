@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Link } from "react-router-dom";
 
@@ -56,32 +55,95 @@ function Community() {
 
   return (
     <div className="container py-5 mt-5">
+
       {/* HERO SECTION */}
-      <div className="bg-primary text-white rounded-4 p-4 p-md-5 mb-5">
-        <div className="row align-items-center g-4">
+      <div
+        className="text-white rounded-4 p-4 p-md-5 mb-5 overflow-hidden position-relative"
+        style={{
+          background:
+            "radial-gradient(circle at 85% 15%, rgba(139,92,246,0.55), transparent 35%), linear-gradient(120deg, #07152f 0%, #123c83 55%, #312e81 100%)",
+          minHeight: "320px",
+          boxShadow: "0 15px 40px rgba(20,40,100,0.18)",
+        }}
+      >
+        <div className="row align-items-center g-4 position-relative">
           <div className="col-12 col-lg-8">
-            <span className="badge bg-white text-primary rounded-pill px-3 py-2 mb-3">
+
+            <span
+              className="badge rounded-pill px-3 py-2 mb-4"
+              style={{
+                background: "rgba(255,255,255,0.13)",
+                border: "1px solid rgba(255,255,255,0.25)",
+                color: "#dbeafe",
+                letterSpacing: "1.5px",
+              }}
+            >
               WELCOME TO NEXORA
             </span>
 
-            <h1 className="display-5 fw-bold mb-3">
-              Discover More. Explore More.
+            <h1
+              className="fw-bold mb-3"
+              style={{
+                fontSize: "clamp(2rem, 4vw, 3.4rem)",
+                lineHeight: "1.15",
+                letterSpacing: "-1px",
+              }}
+            >
+              Discover More.
+              <br />
+              <span style={{ color: "#93c5fd" }}>
+                Explore More.
+              </span>
             </h1>
 
-            <p className="lead mb-4">
+            <p
+              className="mb-4"
+              style={{
+                color: "#dbeafe",
+                maxWidth: "590px",
+                fontSize: "1.05rem",
+                lineHeight: "1.8",
+              }}
+            >
               Your place to explore products, students, vehicles, recipes
               and useful tools — all in one website.
             </p>
 
-            <Link to="/" className="btn btn-light btn-lg rounded-pill px-4">
+            <Link
+              to="/"
+              className="btn btn-light rounded-pill px-4 py-2 fw-semibold"
+            >
               <i className="fa-solid fa-house me-2"></i>
               Explore Home
+              <i className="fa-solid fa-arrow-right ms-2"></i>
             </Link>
           </div>
 
           <div className="col-12 col-lg-4 text-center">
-            <i className="fa-solid fa-earth-asia display-1"></i>
-            <p className="mt-3 mb-0">One platform. Many possibilities.</p>
+            <div
+              className="mx-auto d-flex align-items-center justify-content-center rounded-circle"
+              style={{
+                width: "170px",
+                height: "170px",
+                maxWidth: "100%",
+                background: "rgba(255,255,255,0.08)",
+                border: "1px solid rgba(255,255,255,0.2)",
+                boxShadow: "0 0 50px rgba(96,165,250,0.15)",
+              }}
+            >
+              <i
+                className="fa-solid fa-earth-asia"
+                style={{
+                  fontSize: "85px",
+                  color: "#bfdbfe",
+                }}
+              ></i>
+            </div>
+
+            <p className="mt-3 mb-0" style={{ color: "#dbeafe" }}>
+              <i className="fa-solid fa-circle-check me-2"></i>
+              One platform. Many possibilities.
+            </p>
           </div>
         </div>
       </div>
@@ -148,7 +210,10 @@ function Community() {
             Get Started
           </Link>
 
-          <Link to="/Signup" className="btn btn-outline-primary rounded-pill px-4">
+          <Link
+            to="/Signup"
+            className="btn btn-outline-primary rounded-pill px-4"
+          >
             Create an Account
           </Link>
         </div>
