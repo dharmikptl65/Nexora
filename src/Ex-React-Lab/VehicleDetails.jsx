@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 
 function VehicleDetails() {
@@ -11,7 +11,6 @@ function VehicleDetails() {
   const [data, setData] = useState({});
   const [loading, setLoading] = useState(true);
   const [deleteLoading, setDeleteLoading] = useState(false);
-
   const [showEditForm, setShowEditForm] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -24,44 +23,43 @@ function VehicleDetails() {
     VehicleImage: "",
   });
 
-  /* =====================================================
-     GET VEHICLE DETAILS
-  ====================================================== */
-
   useEffect(() => {
     fetch(apiurl, {
       method: "GET",
     })
       .then((res) => res.json())
       .then((res) => {
-        console.log("Vehicle Details =", res);
-
         setData(res);
         setLoading(false);
       })
+      .catch((err) => {
+        console.log(err);
+        setLoading(false);
+      });
   }, [apiurl]);
 
-  /* =====================================================
-     DELETE VEHICLE
-  ====================================================== */
-
   const handleDelete = () => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this vehicle?",
+    );
+    if (!confirmDelete) return;
+
     setDeleteLoading(true);
 
     fetch(apiurl, {
       method: "DELETE",
     })
       .then((res) => res.json())
-      .then((res) => {
+      .then(() => {
         navigate("/Vehicle", {
           replace: true,
         });
       })
+      .catch((err) => {
+        console.log(err);
+        setDeleteLoading(false);
+      });
   };
-
-  /* =====================================================
-     EDIT BUTTON
-  ====================================================== */
 
   const handleEdit = () => {
     setFormData({
@@ -77,20 +75,12 @@ function VehicleDetails() {
     setShowEditForm(true);
   };
 
-  /* =====================================================
-     HANDLE EDIT INPUT
-  ====================================================== */
-
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
   };
-
-  /* =====================================================
-     UPDATE VEHICLE
-  ====================================================== */
 
   const handleUpdate = () => {
     fetch(apiurl, {
@@ -104,12 +94,9 @@ function VehicleDetails() {
         if (!res.ok) {
           throw new Error("Update failed");
         }
-
         return res.json();
       })
       .then((updatedData) => {
-        console.log("Updated Vehicle =", updatedData);
-
         setData(updatedData);
         setShowEditForm(false);
       })
@@ -118,532 +105,363 @@ function VehicleDetails() {
       });
   };
 
-  /* =====================================================
-     LOADING
-  ====================================================== */
-
   if (loading) {
     return (
       <div
-        className="d-flex justify-content-center align-items-center bg-light"
-        style={{ minHeight: "100vh" }}
+        className="d-flex justify-content-center align-items-center py-5"
+        style={{ minHeight: "80vh", background: "var(--gyg-bg, #f7f9fc)" }}
       >
         <div className="text-center">
           <div
             className="spinner-border text-primary"
             role="status"
-            style={{
-              width: "3rem",
-              height: "3rem",
-            }}
+            style={{ width: "3rem", height: "3rem" }}
           >
             <span className="visually-hidden">Loading...</span>
           </div>
-
-          <p className="text-secondary mt-3 mb-0">Loading...</p>
+          <p className="text-muted mt-3 mb-0">Loading vehicle details...</p>
         </div>
       </div>
     );
   }
 
-  /* =====================================================
-     PAGE
-  ====================================================== */
-
   return (
-    <>
-      {/* =================================================
-          TOP HEADER
-      ================================================== */}
+    <div style={{ background: "var(--gyg-bg, #f7f9fc)", minHeight: "100vh", padding: "40px 0 70px" }}>
+      <div className="app-container">
+        {/* Breadcrumb Navigation */}
+        <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div className="d-flex align-items-center gap-2" style={{ fontSize: "13px", color: "var(--gyg-text-secondary)" }}>
+            <Link to="/" style={{ color: "var(--gyg-navy)", fontWeight: 600 }}>Home</Link>
+            <i className="fa-solid fa-chevron-right" style={{ fontSize: "10px", color: "var(--gyg-text-muted)" }}></i>
+            <Link to="/Vehicle" style={{ color: "var(--gyg-navy)", fontWeight: 600 }}>Vehicle Fleet</Link>
+            <i className="fa-solid fa-chevron-right" style={{ fontSize: "10px", color: "var(--gyg-text-muted)" }}></i>
+            <span style={{ color: "var(--gyg-coral)", fontWeight: 700 }}>{data.VehiclesName || "Vehicle Details"}</span>
+          </div>
 
-      <section className="bg-light border-bottom py-3">
-        <div className="container">
-          <div className="d-flex align-items-center justify-content-between">
-            <div>
-              <small className="text-primary fw-bold">
-                NEXORA / VEHICLE DETAILS
-              </small>
+          <Link to="/Vehicle" className="gyg-btn-outline" style={{ padding: "8px 16px", fontSize: "13px" }}>
+            <i className="fa-solid fa-arrow-left"></i>
+            Back to Fleet
+          </Link>
+        </div>
+
+        {/* Edit Form Modal/Card */}
+        {showEditForm && (
+          <div className="gyg-card p-4 p-md-5 mb-5" style={{ borderRadius: "20px" }}>
+            <div className="d-flex justify-content-between align-items-center mb-4">
+              <div>
+                <span className="gyg-pill gyg-pill-coral mb-2">EDIT VEHICLE</span>
+                <h3 style={{ fontSize: "22px", fontWeight: 800, color: "var(--gyg-navy)", margin: 0 }}>
+                  Update Vehicle Information
+                </h3>
+              </div>
+              <button
+                type="button"
+                className="btn btn-close"
+                onClick={() => setShowEditForm(false)}
+                aria-label="Close"
+              ></button>
+            </div>
+
+            <div className="row g-3">
+              <div className="col-12 col-md-6">
+                <label className="gyg-label">Vehicle Name</label>
+                <input
+                  type="text"
+                  name="VehiclesName"
+                  value={formData.VehiclesName}
+                  onChange={handleChange}
+                  className="gyg-input"
+                />
+              </div>
+
+              <div className="col-12 col-md-6">
+                <label className="gyg-label">Vehicle Category</label>
+                <input
+                  type="text"
+                  name="VehicalCategories"
+                  value={formData.VehicalCategories}
+                  onChange={handleChange}
+                  className="gyg-input"
+                />
+              </div>
+
+              <div className="col-12 col-md-6">
+                <label className="gyg-label">Customer Name</label>
+                <input
+                  type="text"
+                  name="CustomersName"
+                  value={formData.CustomersName}
+                  onChange={handleChange}
+                  className="gyg-input"
+                />
+              </div>
+
+              <div className="col-12 col-md-6">
+                <label className="gyg-label">Booking Date</label>
+                <input
+                  type="date"
+                  name="BookingDate"
+                  value={formData.BookingDate}
+                  onChange={handleChange}
+                  className="gyg-input"
+                />
+              </div>
+
+              <div className="col-12 col-md-6">
+                <label className="gyg-label">Location</label>
+                <input
+                  type="text"
+                  name="Locations"
+                  value={formData.Locations}
+                  onChange={handleChange}
+                  className="gyg-input"
+                />
+              </div>
+
+              <div className="col-12 col-md-6">
+                <label className="gyg-label">Rental Rate / Payments</label>
+                <input
+                  type="text"
+                  name="Payments"
+                  value={formData.Payments}
+                  onChange={handleChange}
+                  className="gyg-input"
+                />
+              </div>
+
+              <div className="col-12">
+                <label className="gyg-label">Vehicle Image URL</label>
+                <input
+                  type="url"
+                  name="VehicleImage"
+                  value={formData.VehicleImage}
+                  onChange={handleChange}
+                  className="gyg-input"
+                />
+              </div>
+            </div>
+
+            <div className="d-flex gap-2 mt-4">
+              <button type="button" className="gyg-btn-primary" onClick={handleUpdate}>
+                <i className="fa-solid fa-floppy-disk"></i> Save Changes
+              </button>
+              <button type="button" className="gyg-btn-outline" onClick={() => setShowEditForm(false)}>
+                Cancel
+              </button>
             </div>
           </div>
-        </div>
-      </section>
+        )}
 
-      {/* =================================================
-          MAIN DETAILS
-      ================================================== */}
-
-      <section className="bg-white py-4 py-md-5">
-        <div className="container">
-          <div className="row g-4 g-lg-5 align-items-stretch">
-            {/* =================================================
-                VEHICLE IMAGE
-            ================================================== */}
-
-            <div className="col-12 col-lg-7">
+        {/* Main Details Showcase */}
+        <div className="gyg-card overflow-hidden" style={{ borderRadius: "24px" }}>
+          <div className="row g-0">
+            {/* Left Media Column */}
+            <div className="col-12 col-lg-6">
               <div
-                className="bg-light rounded-4 overflow-hidden shadow-sm h-100 position-relative"
-                style={{ minHeight: "450px" }}
+                className="position-relative h-100"
+                style={{
+                  minHeight: "480px",
+                  background: "var(--gyg-navy)",
+                }}
               >
                 <img
-                  src={data.VehicleImage}
-                  alt={data.VehiclesName}
+                  src={data.VehicleImage || "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&auto=format&fit=crop&q=80"}
+                  alt={data.VehiclesName || "Vehicle"}
                   className="w-100 h-100"
                   style={{
-                    minHeight: "450px",
-                    maxHeight: "600px",
                     objectFit: "cover",
+                    minHeight: "480px",
+                    display: "block",
+                  }}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src =
+                      "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&auto=format&fit=crop&q=80";
                   }}
                 />
 
-                {/* CATEGORY */}
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    background: "linear-gradient(to top, rgba(26,43,73,0.92) 0%, rgba(26,43,73,0.15) 50%, rgba(26,43,73,0.3) 100%)",
+                  }}
+                />
 
-                <div className="position-absolute top-0 start-0 m-3">
-                  <span className="badge bg-white text-dark border shadow-sm rounded-pill px-3 py-2">
-                    <i className="fa-solid fa-car text-primary me-2"></i>
-
+                <div className="position-absolute top-0 start-0 m-3 d-flex gap-2">
+                  <span className="gyg-pill gyg-pill-coral" style={{ background: "rgba(255,255,255,0.95)" }}>
+                    <i className="fa-solid fa-car"></i>
                     {data.VehicalCategories || "Vehicle"}
+                  </span>
+                  <span className="gyg-pill gyg-pill-teal" style={{ background: "rgba(255,255,255,0.95)" }}>
+                    <i className="fa-solid fa-circle-check"></i>
+                    AVAILABLE
                   </span>
                 </div>
 
-                {/* IMAGE BOTTOM INFO */}
+                <div className="position-absolute bottom-0 start-0 end-0 p-4 text-white">
+                  {data.Locations && (
+                    <span className="gyg-pill gyg-pill-neutral mb-2" style={{ background: "rgba(255,255,255,0.2)", color: "#ffffff" }}>
+                      <i className="fa-solid fa-location-dot me-1"></i>
+                      {data.Locations}
+                    </span>
+                  )}
 
-                <div className="position-absolute bottom-0 start-0 w-100 p-3 p-md-4">
-                  <div
-                    className="bg-dark bg-opacity-75 text-white rounded-3 p-3"
+                  <h2
                     style={{
-                      backdropFilter: "blur(8px)",
+                      fontSize: "clamp(26px, 3.4vw, 38px)",
+                      fontWeight: 800,
+                      color: "#ffffff",
+                      letterSpacing: "-0.03em",
+                      margin: "6px 0 4px",
                     }}
                   >
-                    <small className="text-info d-block mb-1">
-                      NEXORA FLEET
-                    </small>
+                    {data.VehiclesName}
+                  </h2>
 
-                    <h5 className="fw-bold mb-0">{data.VehiclesName}</h5>
+                  <div style={{ color: "#d0d9e5", fontSize: "14px" }}>
+                    <span>Nexora Fleet</span>
+                    <span className="mx-2">•</span>
+                    <span>{data.VehicalCategories}</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* =================================================
-                VEHICLE INFORMATION
-            ================================================== */}
+            {/* Right Information Column */}
+            <div className="col-12 col-lg-6">
+              <div className="p-4 p-md-5 d-flex flex-column h-100">
+                <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                  <div>
+                    <span className="gyg-section-kicker">RENTAL DETAILS</span>
+                    <h3 style={{ fontSize: "24px", fontWeight: 800, color: "var(--gyg-navy)", margin: 0 }}>
+                      Vehicle Specifications
+                    </h3>
+                  </div>
 
-            <div className="col-12 col-lg-5">
-              <div className="h-100">
-                {/* TITLE */}
-
-                <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-3">
-                  <i className="fa-solid fa-circle-info me-2"></i>
-                  VEHICLE INFORMATION
-                </span>
-
-                <h1 className="display-5 fw-bold text-dark mb-2">
-                  {data.VehiclesName}
-                </h1>
-
-                {/* LOCATION */}
-
-                <div className="d-flex align-items-center mb-4">
-                  <i className="fa-solid fa-location-dot text-primary me-2"></i>
-
-                  <span className="text-secondary">
-                    {data.Locations || "Location not available"}
-                  </span>
-                </div>
-
-                {/* =================================================
-                    CATEGORY
-                ================================================== */}
-
-                <div className="bg-light border rounded-3 p-3 mb-3">
-                  <div className="d-flex align-items-center">
-                    <div className="bg-primary-subtle text-primary rounded-3 p-3 me-3">
-                      <i className="fa-solid fa-car-side"></i>
-                    </div>
-
-                    <div>
-                      <small className="text-secondary d-block">
-                        VEHICLE CATEGORY
-                      </small>
-
-                      <strong className="text-dark">
-                        {data.VehicalCategories || "Not available"}
-                      </strong>
-                    </div>
+                  <div className="gyg-rating" style={{ fontSize: "14px", background: "var(--gyg-surface-subtle)", padding: "6px 14px", borderRadius: "9999px" }}>
+                    <i className="fa-solid fa-star"></i>
+                    <strong style={{ color: "var(--gyg-navy)" }}>4.9</strong>
+                    <span className="gyg-rating-count">(Fleet rating)</span>
                   </div>
                 </div>
 
-                {/* =================================================
-                    CUSTOMER
-                ================================================== */}
-
-                <div className="bg-light border rounded-3 p-3 mb-3">
-                  <div className="d-flex align-items-center">
-                    <div className="bg-info-subtle text-info rounded-3 p-3 me-3">
-                      <i className="fa-solid fa-user"></i>
-                    </div>
-
-                    <div>
-                      <small className="text-secondary d-block">
-                        CUSTOMER NAME
+                {/* Details Grid */}
+                <div className="row g-3 mb-4">
+                  <div className="col-12 col-sm-6">
+                    <div className="p-3 rounded-3" style={{ background: "var(--gyg-surface-subtle, #f1f4f8)" }}>
+                      <small style={{ color: "var(--gyg-text-muted)", fontSize: "11.5px", fontWeight: 700 }}>
+                        MODEL & NAME
                       </small>
-
-                      <strong className="text-dark">
-                        {data.CustomersName || "Not available"}
-                      </strong>
+                      <div style={{ fontWeight: 700, fontSize: "15px", color: "var(--gyg-navy)", marginTop: "2px" }}>
+                        {data.VehiclesName || "-"}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* =================================================
-                    BOOKING DATE
-                ================================================== */}
-
-                <div className="bg-light border rounded-3 p-3 mb-3">
-                  <div className="d-flex align-items-center">
-                    <div className="bg-success-subtle text-success rounded-3 p-3 me-3">
-                      <i className="fa-regular fa-calendar"></i>
+                  <div className="col-12 col-sm-6">
+                    <div className="p-3 rounded-3" style={{ background: "var(--gyg-surface-subtle, #f1f4f8)" }}>
+                      <small style={{ color: "var(--gyg-text-muted)", fontSize: "11.5px", fontWeight: 700 }}>
+                        CATEGORY
+                      </small>
+                      <div style={{ fontWeight: 700, fontSize: "15px", color: "var(--gyg-navy)", marginTop: "2px" }}>
+                        {data.VehicalCategories || "-"}
+                      </div>
                     </div>
+                  </div>
 
-                    <div>
-                      <small className="text-secondary d-block">
+                  <div className="col-12 col-sm-6">
+                    <div className="p-3 rounded-3" style={{ background: "var(--gyg-surface-subtle, #f1f4f8)" }}>
+                      <small style={{ color: "var(--gyg-text-muted)", fontSize: "11.5px", fontWeight: 700 }}>
+                        ASSIGNED CUSTOMER
+                      </small>
+                      <div style={{ fontWeight: 700, fontSize: "15px", color: "var(--gyg-navy)", marginTop: "2px" }}>
+                        {data.CustomersName || "-"}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="col-12 col-sm-6">
+                    <div className="p-3 rounded-3" style={{ background: "var(--gyg-surface-subtle, #f1f4f8)" }}>
+                      <small style={{ color: "var(--gyg-text-muted)", fontSize: "11.5px", fontWeight: 700 }}>
                         BOOKING DATE
                       </small>
+                      <div style={{ fontWeight: 700, fontSize: "15px", color: "var(--gyg-navy)", marginTop: "2px" }}>
+                        {data.BookingDate || "-"}
+                      </div>
+                    </div>
+                  </div>
 
-                      <strong className="text-dark">
-                        {data.BookingDate || "Not available"}
-                      </strong>
+                  <div className="col-12 col-sm-6">
+                    <div className="p-3 rounded-3" style={{ background: "var(--gyg-surface-subtle, #f1f4f8)" }}>
+                      <small style={{ color: "var(--gyg-text-muted)", fontSize: "11.5px", fontWeight: 700 }}>
+                        PICKUP LOCATION
+                      </small>
+                      <div style={{ fontWeight: 700, fontSize: "15px", color: "var(--gyg-navy)", marginTop: "2px" }}>
+                        {data.Locations || "-"}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="col-12 col-sm-6">
+                    <div className="p-3 rounded-3" style={{ background: "var(--gyg-surface-subtle, #f1f4f8)" }}>
+                      <small style={{ color: "var(--gyg-text-muted)", fontSize: "11.5px", fontWeight: 700 }}>
+                        RENTAL RATE
+                      </small>
+                      <div style={{ fontWeight: 800, fontSize: "17px", color: "var(--gyg-coral)", marginTop: "2px" }}>
+                        {data.Payments || "-"}
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* =================================================
-                    PAYMENT
-                ================================================== */}
+                {/* Bottom Action Card */}
+                <div className="mt-auto pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-3" style={{ borderColor: "var(--gyg-border)" }}>
+                  <div className="d-flex align-items-center gap-2">
+                    <button
+                      type="button"
+                      className="gyg-btn-primary"
+                      onClick={handleEdit}
+                    >
+                      <i className="fa-solid fa-pen-to-square"></i>
+                      Edit Vehicle
+                    </button>
 
-                <div className="bg-light border rounded-3 p-3 mb-4">
-                  <div className="d-flex align-items-center">
-                    <div className="bg-warning-subtle text-warning rounded-3 p-3 me-3">
-                      <i className="fa-solid fa-wallet"></i>
-                    </div>
-
-                    <div>
-                      <small className="text-secondary d-block">PAYMENT</small>
-
-                      <strong className="text-dark">
-                        ${data.Payments || "0"}
-                      </strong>
-                    </div>
+                    <button
+                      type="button"
+                      className="btn d-inline-flex align-items-center gap-2"
+                      style={{
+                        background: "#fff1f1",
+                        color: "#dc2626",
+                        border: "1px solid #fecaca",
+                        borderRadius: "9999px",
+                        fontWeight: 700,
+                        fontSize: "14px",
+                        padding: "10px 18px",
+                      }}
+                      onClick={handleDelete}
+                      disabled={deleteLoading}
+                    >
+                      {deleteLoading ? (
+                        <span className="spinner-border spinner-border-sm"></span>
+                      ) : (
+                        <i className="fa-regular fa-trash-can"></i>
+                      )}
+                      Delete
+                    </button>
                   </div>
-                </div>
 
-                {/* =================================================
-                    BUTTONS
-                ================================================== */}
-
-                <div className="d-flex flex-wrap gap-2">
-                  <Link
-                    to="/Vehicle"
-                    className="btn btn-outline-dark rounded-pill px-4 py-2"
-                  >
-                    <i className="fa-solid fa-arrow-left me-2"></i>
-                    Back
+                  <Link to="/Vehicle" className="gyg-btn-outline">
+                    <i className="fa-solid fa-arrow-left"></i>
+                    Back to Fleet
                   </Link>
-
-                  <button
-                    className="btn btn-danger rounded-pill px-4 py-2"
-                    onClick={handleDelete}
-                    disabled={deleteLoading}
-                  >
-                    {deleteLoading ? (
-                      <>
-                        <span
-                          className="spinner-border spinner-border-sm me-2"
-                          role="status"
-                        ></span>
-                        Deleting...
-                      </>
-                    ) : (
-                      <>
-                        <i className="fa-solid fa-trash me-2"></i>
-                        Delete
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    className="btn btn-warning rounded-pill px-4 py-2"
-                    onClick={handleEdit}
-                  >
-                    <i className="fa-solid fa-pen me-2"></i>
-                    Edit
-                  </button>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </section>
-
-      {/* =================================================
-          EDIT VEHICLE FORM
-      ================================================== */}
-
-      {showEditForm && (
-        <section className="bg-light py-4 py-md-5">
-          <div className="container">
-            <div className="bg-white border rounded-4 shadow-sm p-4">
-              <div className="d-flex align-items-center justify-content-between mb-4">
-                <div>
-                  <small className="text-primary fw-bold">
-                    NEXORA / EDIT VEHICLE
-                  </small>
-
-                  <h3 className="fw-bold text-dark mb-0 mt-1">Edit Vehicle</h3>
-                </div>
-
-                <button
-                  className="btn btn-outline-secondary rounded-circle"
-                  onClick={() => setShowEditForm(false)}
-                >
-                  <i className="fa-solid fa-xmark"></i>
-                </button>
-              </div>
-
-              <div className="row g-3">
-                {/* VEHICLE NAME */}
-
-                <div className="col-12 col-md-6">
-                  <label className="form-label fw-semibold">Vehicle Name</label>
-
-                  <input
-                    type="text"
-                    name="VehiclesName"
-                    value={formData.VehiclesName}
-                    onChange={handleChange}
-                    className="form-control"
-                  />
-                </div>
-
-                {/* CUSTOMER NAME */}
-
-                <div className="col-12 col-md-6">
-                  <label className="form-label fw-semibold">
-                    Customer Name
-                  </label>
-
-                  <input
-                    type="text"
-                    name="CustomersName"
-                    value={formData.CustomersName}
-                    onChange={handleChange}
-                    className="form-control"
-                  />
-                </div>
-
-                {/* BOOKING DATE */}
-
-                <div className="col-12 col-md-6">
-                  <label className="form-label fw-semibold">Booking Date</label>
-
-                  <input
-                    type="text"
-                    name="BookingDate"
-                    value={formData.BookingDate}
-                    onChange={handleChange}
-                    className="form-control"
-                  />
-                </div>
-
-                {/* PAYMENT */}
-
-                <div className="col-12 col-md-6">
-                  <label className="form-label fw-semibold">Payment</label>
-
-                  <input
-                    type="text"
-                    name="Payments"
-                    value={formData.Payments}
-                    onChange={handleChange}
-                    className="form-control"
-                  />
-                </div>
-
-                {/* LOCATION */}
-
-                <div className="col-12 col-md-6">
-                  <label className="form-label fw-semibold">Location</label>
-
-                  <input
-                    type="text"
-                    name="Locations"
-                    value={formData.Locations}
-                    onChange={handleChange}
-                    className="form-control"
-                  />
-                </div>
-
-                {/* VEHICLE CATEGORY */}
-
-                <div className="col-12 col-md-6">
-                  <label className="form-label fw-semibold">
-                    Vehicle Category
-                  </label>
-
-                  <input
-                    type="text"
-                    name="VehicalCategories"
-                    value={formData.VehicalCategories}
-                    onChange={handleChange}
-                    className="form-control"
-                  />
-                </div>
-
-                {/* VEHICLE IMAGE */}
-
-                <div className="col-12">
-                  <label className="form-label fw-semibold">
-                    Vehicle Image URL
-                  </label>
-
-                  <input
-                    type="text"
-                    name="VehicleImage"
-                    value={formData.VehicleImage}
-                    onChange={handleChange}
-                    className="form-control"
-                  />
-                </div>
-
-                {/* BUTTONS */}
-
-                <div className="col-12 d-flex flex-wrap gap-2 mt-3">
-                  <button
-                    className="btn btn-success rounded-pill px-4 py-2"
-                    onClick={handleUpdate} >
-                    Save 
-                  </button>
-
-                  <button
-                    className="btn btn-outline-secondary rounded-pill px-4 py-2"
-                    onClick={() => setShowEditForm(false)}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* =================================================
-          QUICK INFORMATION
-      ================================================== */}
-
-      <section className="bg-light border-top border-bottom py-4">
-        <div className="container">
-          <div className="row g-3">
-            {/* VEHICLE */}
-
-            <div className="col-6 col-md-3">
-              <div className="bg-white border rounded-4 p-3 h-100">
-                <small className="text-secondary d-block mb-2">VEHICLE</small>
-
-                <div className="d-flex align-items-center gap-2">
-                  <i className="fa-solid fa-car text-primary"></i>
-
-                  <strong className="text-dark text-truncate">
-                    {data.VehiclesName}
-                  </strong>
-                </div>
-              </div>
-            </div>
-
-            {/* CATEGORY */}
-
-            <div className="col-6 col-md-3">
-              <div className="bg-white border rounded-4 p-3 h-100">
-                <small className="text-secondary d-block mb-2">CATEGORY</small>
-
-                <div className="d-flex align-items-center gap-2">
-                  <i className="fa-solid fa-tags text-primary"></i>
-
-                  <strong className="text-dark text-truncate">
-                    {data.VehicalCategories || "Vehicle"}
-                  </strong>
-                </div>
-              </div>
-            </div>
-
-            {/* LOCATION */}
-
-            <div className="col-6 col-md-3">
-              <div className="bg-white border rounded-4 p-3 h-100">
-                <small className="text-secondary d-block mb-2">LOCATION</small>
-
-                <div className="d-flex align-items-center gap-2">
-                  <i className="fa-solid fa-location-dot text-success"></i>
-
-                  <strong className="text-dark text-truncate">
-                    {data.Locations || "N/A"}
-                  </strong>
-                </div>
-              </div>
-            </div>
-
-            {/* PAYMENT */}
-
-            <div className="col-6 col-md-3">
-              <div className="bg-white border rounded-4 p-3 h-100">
-                <small className="text-secondary d-block mb-2">PAYMENT</small>
-
-                <div className="d-flex align-items-center gap-2">
-                  <i className="fa-solid fa-wallet text-warning"></i>
-
-                  <strong className="text-dark">${data.Payments || "0"}</strong>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =================================================
-          BOTTOM CTA
-      ================================================== */}
-
-      <section className="bg-dark py-5">
-        <div className="container">
-          <div className="row align-items-center g-4">
-            <div className="col-12 col-lg-8">
-              <span className="text-info small fw-bold">
-                NEXORA VEHICLE COLLECTION
-              </span>
-
-              <h2 className="display-6 fw-bold text-white mt-2 mb-2">
-                Ready for your
-                <span className="text-info"> next journey?</span>
-              </h2>
-
-              <p className="text-white-50 mb-0">
-                Explore more vehicles and find the right ride for your plans.
-              </p>
-            </div>
-
-            <div className="col-12 col-lg-4 text-lg-end">
-              <Link
-                to="/Vehicle"
-                className="btn btn-light rounded-pill px-4 py-3"
-              >
-                Explore Fleet
-                <i className="fa-solid fa-arrow-right ms-2"></i>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
+      </div>
+    </div>
   );
 }
 

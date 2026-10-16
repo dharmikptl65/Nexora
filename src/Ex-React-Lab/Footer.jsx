@@ -1,463 +1,301 @@
-import React from "react";
 import { Link } from "react-router-dom";
 
 function Footer() {
   return (
     <footer
       style={{
-        background: "#FFFFFF",
-        color: "#111827",
-        borderTop: "1px solid #E5E7EB",
+        background: "var(--gyg-navy, #1a2b49)",
+        color: "#ffffff",
+        borderTop: "1px solid #233758",
         width: "100%",
-        maxWidth: "100%",
-        overflow: "hidden",
+        marginTop: "auto",
       }}
     >
-      {/* =========================================================
-          FOOTER MAIN
-      ========================================================= */}
-      <div className="container py-5" style={{ maxWidth: "100%" }}>
-        <div className="row g-5">
-          {/* =====================================================
-              BRAND / ABOUT
-          ===================================================== */}
-          <div className="col-12 col-lg-5">
+      <style>{`
+        .gyg-footer-link {
+          color: #a6b2c4;
+          font-size: 14px;
+          text-decoration: none;
+          transition: all 0.18s ease;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+        }
+        .gyg-footer-link:hover {
+          color: #ffffff;
+          transform: translateX(3px);
+        }
+        .gyg-footer-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 5px 12px;
+          border-radius: 9999px;
+          font-size: 11.5px;
+          font-weight: 700;
+          background: rgba(255, 255, 255, 0.08);
+          color: #d2dbe8;
+          border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+      `}</style>
+
+      {/* Main Footer Container */}
+      <div className="app-container py-5">
+        <div className="row g-4 g-lg-5">
+          {/* Brand & Mission */}
+          <div className="col-12 col-lg-4">
             <Link
               to="/"
               className="text-decoration-none d-inline-flex align-items-center gap-2 mb-3"
-              style={{ maxWidth: "100%" }}
             >
               <div
                 className="d-flex align-items-center justify-content-center rounded-3 flex-shrink-0"
                 style={{
-                  width: "42px",
-                  height: "42px",
-                  background:
-                    "linear-gradient(135deg, #2563EB 0%, #4F46E5 55%, #7C3AED 100%)",
-                  boxShadow: "0 7px 20px rgba(79,70,229,.22)",
+                  width: "40px",
+                  height: "40px",
+                  background: "var(--gyg-coral, #ff5533)",
+                  boxShadow: "0 6px 16px rgba(255, 85, 51, 0.35)",
                 }}
               >
-                <i
-                  className="fa-solid fa-layer-group"
-                  style={{
-                    color: "#FFFFFF",
-                    fontSize: "18px",
-                  }}
-                ></i>
+                <i className="fa-solid fa-compass" style={{ color: "#ffffff", fontSize: "18px" }}></i>
               </div>
-
               <span
-                className="fw-bold"
                 style={{
-                  color: "#111827",
+                  color: "#ffffff",
                   fontSize: "24px",
-                  letterSpacing: "-0.8px",
+                  fontWeight: "800",
+                  letterSpacing: "-0.04em",
                 }}
               >
-                Nexora
+                Nexora<span style={{ color: "var(--gyg-coral, #ff5533)" }}>.</span>
               </span>
             </Link>
 
             <p
-              className="mb-4"
               style={{
-                color: "#6B7280",
-                lineHeight: "1.8",
-                maxWidth: "470px",
-                overflowWrap: "break-word",
+                color: "#a6b2c4",
+                lineHeight: "1.7",
+                fontSize: "14px",
+                maxWidth: "380px",
+                marginBottom: "20px",
               }}
             >
               A collection of practical React projects, API experiments and
               interactive web experiences — built to learn, explore and create.
             </p>
 
-            {/* Tech Pills */}
-            <div className="d-flex flex-wrap gap-2">
-              <span
-                className="px-3 py-2 rounded-pill"
-                style={{
-                  background: "#EEF4FF",
-                  color: "#2563EB",
-                  fontSize: "12px",
-                  fontWeight: "700",
-                }}
-              >
-                <i className="fa-brands fa-react me-2"></i>
+            {/* Tech Stack Badges */}
+            <div className="d-flex flex-wrap gap-2 mb-2">
+              <span className="gyg-footer-pill">
+                <i className="fa-brands fa-react" style={{ color: "#61dafb" }}></i>
                 React
               </span>
-
-              <span
-                className="px-3 py-2 rounded-pill"
-                style={{
-                  background: "#F3E8FF",
-                  color: "#7C3AED",
-                  fontSize: "12px",
-                  fontWeight: "700",
-                }}
-              >
-                <i className="fa-brands fa-bootstrap me-2"></i>
+              <span className="gyg-footer-pill">
+                <i className="fa-brands fa-bootstrap" style={{ color: "#8352fd" }}></i>
                 Bootstrap
               </span>
-
-              <span
-                className="px-3 py-2 rounded-pill"
-                style={{
-                  background: "#ECFDF5",
-                  color: "#059669",
-                  fontSize: "12px",
-                  fontWeight: "700",
-                }}
-              >
-                <i className="fa-solid fa-code me-2"></i>
+              <span className="gyg-footer-pill">
+                <i className="fa-solid fa-code" style={{ color: "#10b981" }}></i>
                 REST API
               </span>
             </div>
           </div>
 
-          {/* =====================================================
-              QUICK LINKS
-          ===================================================== */}
+          {/* Quick Links */}
           <div className="col-6 col-md-4 col-lg-2">
             <h6
-              className="fw-bold mb-4"
               style={{
-                color: "#111827",
-                letterSpacing: "0.3px",
+                color: "#ffffff",
+                fontSize: "13px",
+                fontWeight: "800",
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                marginBottom: "18px",
               }}
             >
               Explore
             </h6>
 
-            <ul className="list-unstyled mb-0">
-              <li className="mb-3">
-                <Link
-                  to="/"
-                  className="text-decoration-none"
-                  style={{
-                    color: "#6B7280",
-                    fontSize: "14px",
-                  }}
-                >
-                  <i className="fa-solid fa-arrow-right me-2"></i>
+            <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
+              <li>
+                <Link to="/" className="gyg-footer-link">
+                  <i className="fa-solid fa-angle-right" style={{ fontSize: 11, color: "var(--gyg-coral)" }}></i>
                   Discover
                 </Link>
               </li>
-
-              <li className="mb-3">
-                <Link
-                  to="/Moviecard"
-                  className="text-decoration-none"
-                  style={{
-                    color: "#6B7280",
-                    fontSize: "14px",
-                  }}
-                >
-                  <i className="fa-solid fa-arrow-right me-2"></i>
-                  Moviecard
+              <li>
+                <Link to="/Community" className="gyg-footer-link">
+                  <i className="fa-solid fa-angle-right" style={{ fontSize: 11, color: "var(--gyg-coral)" }}></i>
+                  Community
                 </Link>
               </li>
-
-              <li className="mb-3">
-                <Link
-                  to="/Crud"
-                  className="text-decoration-none"
-                  style={{
-                    color: "#6B7280",
-                    fontSize: "14px",
-                  }}
-                >
-                  <i className="fa-solid fa-arrow-right me-2"></i>
-                  Students
+              <li>
+                <Link to="/Crud" className="gyg-footer-link">
+                  <i className="fa-solid fa-angle-right" style={{ fontSize: 11, color: "var(--gyg-coral)" }}></i>
+                  Students CRUD
                 </Link>
               </li>
-
-              <li className="mb-3">
-                <Link
-                  to="/Products"
-                  className="text-decoration-none"
-                  style={{
-                    color: "#6B7280",
-                    fontSize: "14px",
-                  }}
-                >
-                  <i className="fa-solid fa-arrow-right me-2"></i>
-                  Products
+              <li>
+                <Link to="/Vehicle" className="gyg-footer-link">
+                  <i className="fa-solid fa-angle-right" style={{ fontSize: 11, color: "var(--gyg-coral)" }}></i>
+                  Vehicle Fleet
+                </Link>
+              </li>
+              <li>
+                <Link to="/Products" className="gyg-footer-link">
+                  <i className="fa-solid fa-angle-right" style={{ fontSize: 11, color: "var(--gyg-coral)" }}></i>
+                  Shop Products
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* =====================================================
-              COLLECTIONS
-          ===================================================== */}
+          {/* Collections */}
           <div className="col-6 col-md-4 col-lg-2">
             <h6
-              className="fw-bold mb-4"
               style={{
-                color: "#111827",
-                letterSpacing: "0.3px",
+                color: "#ffffff",
+                fontSize: "13px",
+                fontWeight: "800",
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                marginBottom: "18px",
               }}
             >
               Collections
             </h6>
 
-            <ul className="list-unstyled mb-0">
-              <li className="mb-3">
-                <Link
-                  to="/Electronics"
-                  className="text-decoration-none"
-                  style={{
-                    color: "#6B7280",
-                    fontSize: "14px",
-                  }}
-                >
-                  <i
-                    className="fa-solid fa-laptop me-2"
-                    style={{ color: "#2563EB" }}
-                  ></i>
+            <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
+              <li>
+                <Link to="/Electronics" className="gyg-footer-link">
+                  <i className="fa-solid fa-laptop" style={{ fontSize: 12, color: "#d97706" }}></i>
                   Electronics
                 </Link>
               </li>
-
-              <li className="mb-3">
-                <Link
-                  to="/Food"
-                  className="text-decoration-none"
-                  style={{
-                    color: "#6B7280",
-                    fontSize: "14px",
-                  }}
-                >
-                  <i
-                    className="fa-solid fa-utensils me-2"
-                    style={{ color: "#7C3AED" }}
-                  ></i>
+              <li>
+                <Link to="/Food" className="gyg-footer-link">
+                  <i className="fa-solid fa-utensils" style={{ fontSize: 12, color: "#ea580c" }}></i>
                   Food & Recipes
                 </Link>
               </li>
-
-              <li className="mb-3">
-                <Link
-                  to="/Crud"
-                  className="text-decoration-none"
-                  style={{
-                    color: "#6B7280",
-                    fontSize: "14px",
-                  }}
-                >
-                  <i
-                    className="fa-solid fa-users me-2"
-                    style={{ color: "#059669" }}
-                  ></i>
+              <li>
+                <Link to="/Crud" className="gyg-footer-link">
+                  <i className="fa-solid fa-user-graduate" style={{ fontSize: 12, color: "#4f46e5" }}></i>
                   Student Data
                 </Link>
               </li>
-
               <li>
-                <Link
-                  to="/Products"
-                  className="text-decoration-none"
-                  style={{
-                    color: "#6B7280",
-                    fontSize: "14px",
-                  }}
-                >
-                  <i
-                    className="fa-solid fa-box me-2"
-                    style={{ color: "#EA580C" }}
-                  ></i>
-                  Product Data
+                <Link to="/Vehicle" className="gyg-footer-link">
+                  <i className="fa-solid fa-car" style={{ fontSize: 12, color: "#059669" }}></i>
+                  Vehicle Data
+                </Link>
+              </li>
+              <li>
+                <Link to="/Admin" className="gyg-footer-link">
+                  <i className="fa-solid fa-chart-pie" style={{ fontSize: 12, color: "#0071eb" }}></i>
+                  Admin Analytics
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* =====================================================
-              NEXORA CARD
-          ===================================================== */}
-          <div className="col-12 col-md-4 col-lg-3">
+          {/* GetYourGuide Style Highlight Banner Card */}
+          <div className="col-12 col-md-4 col-lg-4">
             <div
-              className="rounded-4 p-4 h-100"
+              className="p-4 rounded-4 position-relative overflow-hidden"
               style={{
-                background: "#111827",
-                position: "relative",
-                overflow: "hidden",
-                width: "100%",
-                maxWidth: "100%",
+                background: "rgba(255, 255, 255, 0.05)",
+                border: "1px solid rgba(255, 255, 255, 0.12)",
+                boxShadow: "0 10px 30px rgba(0, 0, 0, 0.2)",
               }}
             >
-              {/* Glow */}
               <div
                 style={{
                   position: "absolute",
-                  width: "150px",
-                  height: "150px",
+                  top: -50,
+                  right: -50,
+                  width: 140,
+                  height: 140,
                   borderRadius: "50%",
-                  background: "rgba(79,70,229,.28)",
-                  filter: "blur(45px)",
-                  top: "-70px",
-                  right: "-50px",
+                  background: "rgba(255, 85, 51, 0.15)",
+                  filter: "blur(35px)",
                   pointerEvents: "none",
                 }}
               />
 
-              <div
-                className="position-relative"
+              <span
                 style={{
-                  maxWidth: "100%",
-                  overflowWrap: "break-word",
+                  color: "var(--gyg-coral, #ff5533)",
+                  fontSize: "11px",
+                  fontWeight: "800",
+                  letterSpacing: "0.14em",
+                  textTransform: "uppercase",
                 }}
               >
-                <span
-                  style={{
-                    color: "#93C5FD",
-                    fontSize: "11px",
-                    fontWeight: "800",
-                    letterSpacing: "1.8px",
-                  }}
-                >
-                  NEXORA
-                </span>
+                NEXORA EXPERIENCES
+              </span>
 
-                <h5
-                  className="fw-bold text-white mt-2 mb-2"
-                  style={{
-                    fontSize: "20px",
-                    overflowWrap: "break-word",
-                  }}
-                >
-                  Learn. Build. Explore.
-                </h5>
+              <h5
+                style={{
+                  color: "#ffffff",
+                  fontSize: "19px",
+                  fontWeight: "800",
+                  marginTop: "8px",
+                  marginBottom: "8px",
+                }}
+              >
+                Learn. Build. Explore.
+              </h5>
 
-                <p
-                  className="mb-4"
-                  style={{
-                    color: "#9CA3AF",
-                    fontSize: "13px",
-                    lineHeight: "1.7",
-                    overflowWrap: "break-word",
-                  }}
-                >
-                  Small projects, real APIs and practical React development come
-                  together in one place.
-                </p>
+              <p
+                style={{
+                  color: "#a6b2c4",
+                  fontSize: "13px",
+                  lineHeight: "1.6",
+                  marginBottom: "18px",
+                }}
+              >
+                Small projects, real APIs and practical React development come
+                together in one place.
+              </p>
 
-                <Link
-                  to="/"
-                  className="btn rounded-pill px-3 py-2"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, #2563EB, #4F46E5, #7C3AED)",
-                    color: "#FFFFFF",
-                    border: "none",
-                    fontSize: "12px",
-                    fontWeight: "600",
-                    maxWidth: "100%",
-                    whiteSpace: "normal",
-                  }}
-                >
-                  Explore Nexora
-                  <i className="fa-solid fa-arrow-right ms-2"></i>
-                </Link>
-              </div>
+              <Link
+                to="/"
+                className="gyg-btn-primary"
+                style={{ padding: "9px 20px", fontSize: "13px" }}
+              >
+                Explore Nexora
+                <i className="fa-solid fa-arrow-right ms-1"></i>
+              </Link>
             </div>
           </div>
         </div>
       </div>
 
-      {/* =========================================================
-          DIVIDER
-      ========================================================= */}
+      {/* Footer Bottom Bar */}
       <div
         style={{
-          height: "1px",
-          background: "#E5E7EB",
-          width: "100%",
-        }}
-      ></div>
-
-      {/* =========================================================
-          FOOTER BOTTOM
-      ========================================================= */}
-      <div
-        style={{
-          background: "#F7F8FC",
-          width: "100%",
+          borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+          background: "rgba(0, 0, 0, 0.18)",
+          padding: "16px 0",
         }}
       >
-        <div className="container py-3" style={{ maxWidth: "100%" }}>
-          <div className="row align-items-center g-3">
-            {/* Copyright */}
-            <div className="col-12 col-md-6 text-center text-md-start">
-              <small
-                style={{
-                  color: "#6B7280",
-                  fontSize: "12px",
-                }}
-              >
-                © 2026{" "}
-                <span className="fw-bold" style={{ color: "#111827" }}>
-                  Nexora
-                </span>
-                . All rights reserved.
-              </small>
-            </div>
+        <div className="app-container">
+          <div className="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 text-center text-md-start">
+            <small style={{ color: "#8c97a8", fontSize: "12.5px" }}>
+              © 2026 <strong style={{ color: "#ffffff" }}>Nexora</strong>. All rights reserved. Built with GetYourGuide visual architecture.
+            </small>
 
-            {/* Right Side */}
-            <div className="col-12 col-md-6">
-              <div
-                className="d-flex flex-wrap justify-content-center justify-content-md-end align-items-center gap-3"
-                style={{
-                  maxWidth: "100%",
-                }}
-              >
-                <small
-                  style={{
-                    color: "#9CA3AF",
-                    fontSize: "12px",
-                  }}
-                >
-                  Built with
-                </small>
-
-                <span
-                  className="d-flex align-items-center gap-2"
-                  style={{
-                    color: "#374151",
-                    fontSize: "12px",
-                    fontWeight: "600",
-                  }}
-                >
-                  <i
-                    className="fa-brands fa-react"
-                    style={{
-                      color: "#2563EB",
-                      fontSize: "15px",
-                    }}
-                  ></i>
-                  React
-                </span>
-
-                <span
-                  style={{
-                    width: "4px",
-                    height: "4px",
-                    minWidth: "4px",
-                    borderRadius: "50%",
-                    background: "#CBD5E1",
-                  }}
-                ></span>
-
-                <span
-                  style={{
-                    color: "#374151",
-                    fontSize: "12px",
-                    fontWeight: "600",
-                  }}
-                >
-                  Bootstrap
-                </span>
-              </div>
+            <div className="d-flex align-items-center gap-3">
+              <span style={{ color: "#8c97a8", fontSize: "12px" }}>
+                Active Stack:
+              </span>
+              <span className="gyg-footer-pill" style={{ fontSize: "11px", padding: "3px 10px" }}>
+                <i className="fa-brands fa-react text-info"></i> React 19
+              </span>
+              <span className="gyg-footer-pill" style={{ fontSize: "11px", padding: "3px 10px" }}>
+                <i className="fa-brands fa-bootstrap" style={{ color: "#c084fc" }}></i> Bootstrap 5
+              </span>
             </div>
           </div>
         </div>

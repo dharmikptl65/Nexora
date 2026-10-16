@@ -1,3 +1,4 @@
+/* App level layout and global container constraints */
 html,
 body {
   margin: 0;
@@ -6,15 +7,22 @@ body {
 }
 
 body {
-  background-color: #f8f9fa;
+  background-color: var(--gyg-bg, #f7f9fc);
+  color: var(--gyg-text-primary, #1a2b49);
+}
 
-  background-image:
-    linear-gradient(to right, #dee2e6 .5px, transparent .5px),
-    linear-gradient(to bottom, #dee2e6 .5px, transparent .5px);
+.app-container {
+  max-width: var(--gyg-container-max, 1320px);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(16px, 3vw, 32px);
+  padding-right: clamp(16px, 3vw, 32px);
+}
 
-  background-size: 80px 105px;
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(.78px);
-
-  background-attachment: fixed;
+/* Responsive adjustment helpers */
+@media (max-width: 767.98px) {
+  .app-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }

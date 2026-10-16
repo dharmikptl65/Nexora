@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 
 function Community() {
@@ -7,215 +6,303 @@ function Community() {
       title: "Student Management",
       description: "Explore the student directory and manage student records.",
       icon: "fa-user-graduate",
-      color: "primary",
+      color: "#4f46e5",
+      background: "#eef2ff",
       link: "/Crud",
       button: "Explore Students",
+      tag: "Directory",
     },
     {
       title: "Vehicle Rental",
       description: "Browse vehicle records and explore rental information.",
       icon: "fa-car-side",
-      color: "success",
+      color: "#059669",
+      background: "#e8f8f1",
       link: "/Vehicle",
       button: "Explore Vehicles",
+      tag: "Fleet",
     },
     {
       title: "Electronics",
       description: "Discover electronics products and product details.",
       icon: "fa-laptop",
-      color: "warning",
+      color: "#d97706",
+      background: "#fef3c7",
       link: "/Electronics",
       button: "Explore Products",
+      tag: "Technology",
     },
     {
       title: "Food & Recipes",
       description: "Find recipes, ingredients and cooking instructions.",
       icon: "fa-utensils",
-      color: "danger",
+      color: "#ea580c",
+      background: "#fff4e8",
       link: "/Food",
       button: "Explore Recipes",
+      tag: "Culinary",
     },
     {
       title: "Shop Products",
       description: "Browse the products available in the Nexora shop.",
       icon: "fa-bag-shopping",
-      color: "info",
+      color: "#0284c7",
+      background: "#e8f5ff",
       link: "/Products",
       button: "Visit Shop",
+      tag: "Shopping",
     },
     {
       title: "My Dashboard",
       description: "View website statistics and API record counts.",
       icon: "fa-chart-line",
-      color: "dark",
+      color: "var(--gyg-navy, #1a2b49)",
+      background: "var(--gyg-surface-subtle, #f1f4f8)",
       link: "/Admin",
       button: "Open Dashboard",
+      tag: "Analytics",
     },
   ];
 
   return (
-    <div className="container py-5 mt-5">
+    <div className="py-5" style={{ background: "var(--gyg-bg, #f7f9fc)", minHeight: "100vh" }}>
+      <div className="app-container">
+        {/* =====================================================
+            HERO SECTION: GetYourGuide Deep Navy Hub Banner
+        ===================================================== */}
+        <div
+          className="rounded-4 p-4 p-md-5 mb-5 position-relative overflow-hidden"
+          style={{
+            background: "linear-gradient(135deg, #1a2b49 0%, #294472 100%)",
+            color: "#ffffff",
+            boxShadow: "0 14px 36px rgba(26, 43, 73, 0.12)",
+          }}
+        >
+          <div
+            style={{
+              position: "absolute",
+              top: -60,
+              right: -60,
+              width: 220,
+              height: 220,
+              borderRadius: "50%",
+              background: "rgba(255, 85, 51, 0.15)",
+              filter: "blur(50px)",
+              pointerEvents: "none",
+            }}
+          />
 
-      {/* HERO SECTION */}
-      <div
-        className="text-white rounded-4 p-4 p-md-5 mb-5 overflow-hidden position-relative"
-        style={{
-          background:
-            "radial-gradient(circle at 85% 15%, rgba(139,92,246,0.55), transparent 35%), linear-gradient(120deg, #07152f 0%, #123c83 55%, #312e81 100%)",
-          minHeight: "320px",
-          boxShadow: "0 15px 40px rgba(20,40,100,0.18)",
-        }}
-      >
-        <div className="row align-items-center g-4 position-relative">
-          <div className="col-12 col-lg-8">
-
-            <span
-              className="badge rounded-pill px-3 py-2 mb-4"
-              style={{
-                background: "rgba(255,255,255,0.13)",
-                border: "1px solid rgba(255,255,255,0.25)",
-                color: "#dbeafe",
-                letterSpacing: "1.5px",
-              }}
-            >
-              WELCOME TO NEXORA
-            </span>
-
-            <h1
-              className="fw-bold mb-3"
-              style={{
-                fontSize: "clamp(2rem, 4vw, 3.4rem)",
-                lineHeight: "1.15",
-                letterSpacing: "-1px",
-              }}
-            >
-              Discover More.
-              <br />
-              <span style={{ color: "#93c5fd" }}>
-                Explore More.
+          <div className="row align-items-center g-4 position-relative">
+            <div className="col-12 col-lg-8">
+              <span className="gyg-pill gyg-pill-coral mb-3">
+                <i className="fa-solid fa-sparkles"></i>
+                WELCOME TO NEXORA
               </span>
-            </h1>
 
-            <p
-              className="mb-4"
-              style={{
-                color: "#dbeafe",
-                maxWidth: "590px",
-                fontSize: "1.05rem",
-                lineHeight: "1.8",
-              }}
-            >
-              Your place to explore products, students, vehicles, recipes
-              and useful tools — all in one website.
-            </p>
-
-            <Link
-              to="/"
-              className="btn btn-light rounded-pill px-4 py-2 fw-semibold"
-            >
-              <i className="fa-solid fa-house me-2"></i>
-              Explore Home
-              <i className="fa-solid fa-arrow-right ms-2"></i>
-            </Link>
-          </div>
-
-          <div className="col-12 col-lg-4 text-center">
-            <div
-              className="mx-auto d-flex align-items-center justify-content-center rounded-circle"
-              style={{
-                width: "170px",
-                height: "170px",
-                maxWidth: "100%",
-                background: "rgba(255,255,255,0.08)",
-                border: "1px solid rgba(255,255,255,0.2)",
-                boxShadow: "0 0 50px rgba(96,165,250,0.15)",
-              }}
-            >
-              <i
-                className="fa-solid fa-earth-asia"
+              <h1
                 style={{
-                  fontSize: "85px",
-                  color: "#bfdbfe",
+                  color: "#ffffff",
+                  fontSize: "clamp(32px, 4.4vw, 52px)",
+                  fontWeight: 800,
+                  lineHeight: 1.1,
+                  letterSpacing: "-0.03em",
+                  marginBottom: "16px",
                 }}
-              ></i>
+              >
+                Discover More.
+                <br />
+                <span style={{ color: "var(--gyg-coral, #ff5533)" }}>
+                  Explore More.
+                </span>
+              </h1>
+
+              <p
+                style={{
+                  color: "#c3cedd",
+                  maxWidth: "560px",
+                  fontSize: "16px",
+                  lineHeight: "1.7",
+                  marginBottom: "28px",
+                }}
+              >
+                Your place to explore products, students, vehicles, recipes
+                and useful tools — all in one website.
+              </p>
+
+              <Link to="/" className="gyg-btn-primary">
+                <i className="fa-solid fa-house"></i>
+                Explore Home
+                <i className="fa-solid fa-arrow-right"></i>
+              </Link>
             </div>
 
-            <p className="mt-3 mb-0" style={{ color: "#dbeafe" }}>
-              <i className="fa-solid fa-circle-check me-2"></i>
-              One platform. Many possibilities.
-            </p>
-          </div>
-        </div>
-      </div>
+            <div className="col-12 col-lg-4 text-center">
+              <div
+                className="mx-auto d-flex align-items-center justify-content-center rounded-circle mb-3"
+                style={{
+                  width: "140px",
+                  height: "140px",
+                  background: "rgba(255, 255, 255, 0.08)",
+                  border: "1.5px solid rgba(255, 255, 255, 0.18)",
+                  boxShadow: "0 0 40px rgba(0, 0, 0, 0.2)",
+                }}
+              >
+                <i
+                  className="fa-solid fa-earth-asia"
+                  style={{
+                    fontSize: "65px",
+                    color: "#ffffff",
+                    opacity: 0.9,
+                  }}
+                ></i>
+              </div>
 
-      {/* INTRODUCTION */}
-      <div className="text-center mb-5">
-        <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">
-          EXPLORE NEXORA
-        </span>
-
-        <h2 className="fw-bold">Everything in One Place</h2>
-
-        <p className="text-secondary mx-auto" style={{ maxWidth: "650px" }}>
-          Choose a section below to discover the different features available
-          on the Nexora website.
-        </p>
-      </div>
-
-      {/* FEATURE CARDS */}
-      <div className="row g-4">
-        {sections.map((section) => (
-          <div className="col-12 col-sm-6 col-lg-4" key={section.title}>
-            <div className="card border-0 shadow-sm rounded-4 h-100">
-              <div className="card-body p-4 d-flex flex-column">
-                <div
-                  className={`bg-${section.color}-subtle text-${section.color} rounded-4 d-flex align-items-center justify-content-center mb-4`}
-                  style={{ width: "65px", height: "65px" }}
-                >
-                  <i className={`fa-solid ${section.icon} fs-3`}></i>
-                </div>
-
-                <h4 className="fw-bold">{section.title}</h4>
-
-                <p className="text-secondary flex-grow-1">
-                  {section.description}
-                </p>
-
-                <Link
-                  to={section.link}
-                  className={`btn btn-outline-${section.color} rounded-pill mt-2`}
-                >
-                  {section.button}
-                  <i className="fa-solid fa-arrow-right ms-2"></i>
-                </Link>
+              <div
+                style={{
+                  color: "#d0d9e5",
+                  fontSize: "13.5px",
+                  fontWeight: 600,
+                }}
+              >
+                <i className="fa-solid fa-circle-check text-success me-2"></i>
+                One platform. Many possibilities.
               </div>
             </div>
           </div>
-        ))}
-      </div>
+        </div>
 
-      {/* COMMUNITY MESSAGE */}
-      <div className="bg-light border rounded-4 p-4 p-md-5 mt-5 text-center">
-        <i className="fa-solid fa-lightbulb text-warning display-5 mb-3"></i>
+        {/* =====================================================
+            INTRODUCTION HEADER
+        ===================================================== */}
+        <div className="text-center mb-5">
+          <span className="gyg-section-kicker">EXPLORE NEXORA</span>
+          <h2 className="gyg-section-title">Everything in One Place</h2>
+          <p className="gyg-section-desc mx-auto">
+            Choose a section below to discover the different features available
+            on the Nexora website.
+          </p>
+        </div>
 
-        <h3 className="fw-bold">Keep Exploring</h3>
+        {/* =====================================================
+            FEATURE CARDS (GetYourGuide collection cards)
+        ===================================================== */}
+        <div className="row g-4">
+          {sections.map((section) => (
+            <div className="col-12 col-sm-6 col-lg-4" key={section.title}>
+              <div className="gyg-card p-4 d-flex flex-column h-100">
+                <div className="d-flex align-items-center justify-content-between mb-3">
+                  <div
+                    className="rounded-3 d-flex align-items-center justify-content-center"
+                    style={{
+                      width: "56px",
+                      height: "56px",
+                      background: section.background,
+                      color: section.color,
+                      fontSize: "22px",
+                    }}
+                  >
+                    <i className={`fa-solid ${section.icon}`}></i>
+                  </div>
 
-        <p className="text-secondary mb-4">
-          Discover the features, browse the collections and make the most
-          of your Nexora experience.
-        </p>
+                  <span className="gyg-pill gyg-pill-neutral py-1 px-2" style={{ fontSize: "10.5px" }}>
+                    {section.tag}
+                  </span>
+                </div>
 
-        <div className="d-flex flex-column flex-sm-row justify-content-center gap-2">
-          <Link to="/" className="btn btn-primary rounded-pill px-4">
-            Get Started
-          </Link>
+                <h4
+                  style={{
+                    fontSize: "20px",
+                    fontWeight: 800,
+                    color: "var(--gyg-navy)",
+                    marginBottom: "8px",
+                  }}
+                >
+                  {section.title}
+                </h4>
 
-          <Link
-            to="/Signup"
-            className="btn btn-outline-primary rounded-pill px-4"
+                <p
+                  style={{
+                    fontSize: "14px",
+                    lineHeight: "1.6",
+                    color: "var(--gyg-text-secondary)",
+                    marginBottom: "24px",
+                    flexGrow: 1,
+                  }}
+                >
+                  {section.description}
+                </p>
+
+                <div className="pt-3 border-top" style={{ borderColor: "var(--gyg-border-subtle)" }}>
+                  <Link
+                    to={section.link}
+                    className="gyg-btn-outline w-100 justify-content-between"
+                  >
+                    <span>{section.button}</span>
+                    <i className="fa-solid fa-arrow-right"></i>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* =====================================================
+            COMMUNITY CALLOUT PANEL
+        ===================================================== */}
+        <div
+          className="rounded-4 p-4 p-md-5 mt-5 text-center"
+          style={{
+            background: "#ffffff",
+            border: "1px solid var(--gyg-border, #e2e5eb)",
+            boxShadow: "0 8px 24px rgba(26, 43, 73, 0.05)",
+          }}
+        >
+          <div
+            className="rounded-circle mx-auto d-flex align-items-center justify-content-center mb-3"
+            style={{
+              width: "56px",
+              height: "56px",
+              background: "var(--gyg-amber-subtle, #fff8eb)",
+              color: "var(--gyg-amber, #ff9d00)",
+              fontSize: "22px",
+            }}
           >
-            Create an Account
-          </Link>
+            <i className="fa-solid fa-lightbulb"></i>
+          </div>
+
+          <h3
+            style={{
+              fontSize: "26px",
+              fontWeight: 800,
+              color: "var(--gyg-navy)",
+              marginBottom: "8px",
+            }}
+          >
+            Keep Exploring
+          </h3>
+
+          <p
+            style={{
+              color: "var(--gyg-text-secondary)",
+              maxWidth: "540px",
+              margin: "0 auto 24px",
+              lineHeight: 1.6,
+            }}
+          >
+            Discover the features, browse the collections and make the most
+            of your Nexora experience.
+          </p>
+
+          <div className="d-flex flex-column flex-sm-row justify-content-center gap-3">
+            <Link to="/" className="gyg-btn-primary">
+              Get Started
+              <i className="fa-solid fa-arrow-right"></i>
+            </Link>
+
+            <Link to="/Signup" className="gyg-btn-outline">
+              Create an Account
+            </Link>
+          </div>
         </div>
       </div>
     </div>

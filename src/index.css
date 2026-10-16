@@ -1,13 +1,556 @@
-html,
-body,
-#root {
-  width: 100%;
-  max-width: 100%;
+:root {
+  /* GetYourGuide Color Palette */
+  --gyg-navy: #1a2b49;
+  --gyg-navy-dark: #0f1d33;
+  --gyg-navy-light: #24385b;
+  --gyg-coral: #ff5533;
+  --gyg-coral-hover: #e04424;
+  --gyg-coral-subtle: #fff1ed;
+  --gyg-coral-light: #ff7254;
+  --gyg-amber: #ff9d00;
+  --gyg-amber-subtle: #fff8eb;
+  --gyg-teal: #008234;
+  --gyg-teal-subtle: #e7f6ed;
+  --gyg-blue: #0071eb;
+  --gyg-blue-subtle: #edf5ff;
+
+  /* Neutrals & Surfaces */
+  --gyg-bg: #f7f9fc;
+  --gyg-surface: #ffffff;
+  --gyg-surface-subtle: #f1f4f8;
+  --gyg-surface-hover: #f8fafc;
+  --gyg-border: #e2e5eb;
+  --gyg-border-subtle: #edf0f5;
+  --gyg-border-hover: #bfc7d4;
+
+  /* Typography */
+  --gyg-text-primary: #1a2b49;
+  --gyg-text-secondary: #586377;
+  --gyg-text-muted: #8c97a8;
+  --gyg-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Shadows */
+  --gyg-shadow-xs: 0 1px 3px rgba(26, 43, 73, 0.05);
+  --gyg-shadow-sm: 0 2px 8px rgba(26, 43, 73, 0.07);
+  --gyg-shadow-md: 0 8px 24px rgba(26, 43, 73, 0.09);
+  --gyg-shadow-lg: 0 16px 36px rgba(26, 43, 73, 0.12);
+  --gyg-shadow-xl: 0 24px 48px rgba(26, 43, 73, 0.15);
+
+  /* Border Radii */
+  --gyg-radius-xs: 6px;
+  --gyg-radius-sm: 8px;
+  --gyg-radius-md: 12px;
+  --gyg-radius-lg: 16px;
+  --gyg-radius-xl: 20px;
+  --gyg-radius-full: 9999px;
+
+  /* Container */
+  --gyg-container-max: 1320px;
+}
+
+html {
+  font-family: var(--gyg-font);
+  color: var(--gyg-text-primary);
+  background-color: var(--gyg-bg);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
   margin: 0;
   padding: 0;
+  font-family: var(--gyg-font);
+  color: var(--gyg-text-primary);
+  background-color: var(--gyg-bg);
+  min-height: 100vh;
   overflow-x: hidden;
+  line-height: 1.5;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* Base Typography */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--gyg-text-primary);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-top: 0;
+}
+
+p {
+  color: var(--gyg-text-secondary);
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+/* GetYourGuide Signature Button Styles */
+.gyg-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--gyg-coral);
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 11px 22px;
+  border-radius: var(--gyg-radius-full);
+  border: 1px solid var(--gyg-coral);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(255, 85, 51, 0.25);
+  transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.gyg-btn-primary:hover {
+  background-color: var(--gyg-coral-hover);
+  border-color: var(--gyg-coral-hover);
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(255, 85, 51, 0.35);
+  transform: translateY(-1px);
+}
+
+.gyg-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: #ffffff;
+  color: var(--gyg-navy) !important;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 11px 22px;
+  border-radius: var(--gyg-radius-full);
+  border: 1px solid var(--gyg-border);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+.gyg-btn-outline:hover {
+  background-color: var(--gyg-surface-subtle);
+  border-color: var(--gyg-navy);
+  color: var(--gyg-navy) !important;
+  transform: translateY(-1px);
+}
+
+.gyg-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--gyg-navy);
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 11px 22px;
+  border-radius: var(--gyg-radius-full);
+  border: 1px solid var(--gyg-navy);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none !important;
+}
+
+.gyg-btn-dark:hover {
+  background-color: var(--gyg-navy-dark);
+  color: #ffffff !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(26, 43, 73, 0.2);
+}
+
+/* Category Pill Badges */
+.gyg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--gyg-radius-full);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.gyg-pill-coral {
+  background-color: var(--gyg-coral-subtle);
+  color: var(--gyg-coral);
+}
+
+.gyg-pill-teal {
+  background-color: var(--gyg-teal-subtle);
+  color: var(--gyg-teal);
+}
+
+.gyg-pill-blue {
+  background-color: var(--gyg-blue-subtle);
+  color: var(--gyg-blue);
+}
+
+.gyg-pill-amber {
+  background-color: var(--gyg-amber-subtle);
+  color: #b56a00;
+}
+
+.gyg-pill-neutral {
+  background-color: #f1f3f7;
+  color: var(--gyg-text-secondary);
+  border: 1px solid var(--gyg-border-subtle);
+}
+
+/* Activity / Item Cards inspired by GetYourGuide */
+.gyg-card {
+  background: var(--gyg-surface);
+  border: 1px solid var(--gyg-border);
+  border-radius: var(--gyg-radius-lg);
+  box-shadow: var(--gyg-shadow-xs);
+  transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.22s cubic-bezier(0.2, 0, 0, 1), border-color 0.22s ease;
+  overflow: hidden;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.gyg-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--gyg-shadow-md);
+  border-color: #d1d7e2;
+}
+
+/* Rating badge */
+.gyg-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gyg-text-primary);
+}
+
+.gyg-rating i {
+  color: var(--gyg-amber);
+  font-size: 12px;
+}
+
+.gyg-rating-count {
+  color: var(--gyg-text-muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+/* Pricing Section */
+.gyg-price-label {
+  font-size: 12px;
+  color: var(--gyg-text-secondary);
+  display: block;
+}
+
+.gyg-price-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--gyg-text-primary);
+  letter-spacing: -0.02em;
+}
+
+/* GetYourGuide styled Inputs */
+.gyg-input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: var(--gyg-radius-md);
+  border: 1.5px solid var(--gyg-border);
+  background-color: #ffffff;
+  color: var(--gyg-text-primary);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.gyg-input:focus {
+  border-color: var(--gyg-coral);
+  box-shadow: 0 0 0 3px rgba(255, 85, 51, 0.12);
+}
+
+.gyg-input::placeholder {
+  color: var(--gyg-text-muted);
+}
+
+.gyg-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gyg-text-primary);
+  margin-bottom: 6px;
+}
+
+/* Section Header Style */
+.gyg-section-head {
+  margin-bottom: 28px;
+}
+
+.gyg-section-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gyg-coral);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.gyg-section-title {
+  font-size: clamp(26px, 3.2vw, 36px);
+  font-weight: 800;
+  color: var(--gyg-text-primary);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+
+.gyg-section-desc {
+  font-size: 15px;
+  color: var(--gyg-text-secondary);
+  margin-bottom: 0;
+  max-width: 620px;
+}
+
+/* Custom Scrollbar for horizontal pill lists */
+.gyg-scroll-pills {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+}
+
+.gyg-scroll-pills::-webkit-scrollbar {
+  height: 4px;
+}
+
+.gyg-scroll-pills::-webkit-scrollbar-thumb {
+  background: #cbd2dc;
+  border-radius: 4px;
+}
+
+/* ========================================================
+   GetYourGuide Food & Experience Image Card Styles
+======================================================== */
+.gyg-food-card {
+  background: #ffffff;
+  border: 1px solid var(--gyg-border, #e2e5eb);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(26, 43, 73, 0.05);
+  transition: transform 0.24s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.24s cubic-bezier(0.2, 0, 0, 1), border-color 0.2s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.gyg-food-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 36px rgba(26, 43, 73, 0.12);
+  border-color: #cbd5e1;
+}
+
+.gyg-food-card-media {
+  position: relative;
+  width: 100%;
+  height: 230px;
+  overflow: hidden;
+  background-color: #f1f4f8;
+}
+
+.gyg-food-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.gyg-food-card:hover .gyg-food-card-media img {
+  transform: scale(1.06);
+}
+
+.gyg-food-card-gradient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 23, 42, 0.2) 0%,
+    transparent 40%,
+    rgba(15, 23, 42, 0.65) 100%
+  );
+}
+
+.gyg-food-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--gyg-navy, #1a2b49);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--gyg-radius-full, 9999px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  letter-spacing: 0.02em;
+}
+
+.gyg-food-pill-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: var(--gyg-radius-full, 9999px);
+  letter-spacing: 0.02em;
+}
+
+.gyg-favorite-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  color: var(--gyg-navy, #1a2b49);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+  z-index: 3;
+}
+
+.gyg-favorite-btn:hover {
+  transform: scale(1.1);
+  color: var(--gyg-coral, #ff5533);
+  background: #ffffff;
+}
+
+.gyg-favorite-btn.active {
+  color: #e11d48;
+  background: #ffffff;
+}
+
+.gyg-food-card-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.gyg-food-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--gyg-navy, #1a2b49);
+  line-height: 1.35;
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 44px;
+}
+
+.gyg-tag-chip {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--gyg-text-secondary, #586377);
+  background: #f1f4f8;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Reusable Activity Card Classes */
+.gyg-activity-card {
+  background: #ffffff;
+  border: 1px solid var(--gyg-border, #e2e5eb);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(26, 43, 73, 0.05);
+  transition: all 0.22s cubic-bezier(0.2, 0, 0, 1);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.gyg-activity-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(26, 43, 73, 0.10);
+  border-color: #cbd5e1;
+}
+
+.gyg-card-media {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  background: #f7f9fc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.gyg-card-media img {
+  max-height: 85%;
+  max-width: 85%;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
+
+.gyg-activity-card:hover .gyg-card-media img {
+  transform: scale(1.05);
+}
+
+.gyg-recipe-media {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  background: #f1f4f8;
+}
+
+.gyg-recipe-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.gyg-activity-card:hover .gyg-recipe-media img {
+  transform: scale(1.05);
 }

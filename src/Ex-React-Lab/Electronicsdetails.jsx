@@ -1,5 +1,4 @@
-
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 
 function ElectronicsDetails() {
@@ -14,10 +13,10 @@ function ElectronicsDetails() {
   const [success, setSuccess] = useState("");
   const [imageIndex, setImageIndex] = useState(0);
   const [imageError, setImageError] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const apiurl = "https://dummyjson.com/products/" + id;
 
-  // FETCH PRODUCT DETAILS
   const fetchProduct = () => {
     setLoading(true);
     setError("");
@@ -34,14 +33,12 @@ function ElectronicsDetails() {
               : "Unable to load product details. Please try again."
           );
         }
-
         return res.json();
       })
       .then((result) => {
         if (!result || !result.id || !result.title) {
           throw new Error("Product information is unavailable.");
         }
-
         setProduct(result);
       })
       .catch((err) => {
@@ -54,17 +51,17 @@ function ElectronicsDetails() {
 
   useEffect(() => {
     fetchProduct();
-  }, [id]);
+  }, [apiurl]);
 
-  // DELETE PRODUCT
   const handleDelete = () => {
     if (!product || deleting) return;
 
-    const confirmed = window.confirm(
-      "Are you sure you want to delete " + product.title + "?"
-    );
+    setDeleteError("");
+    setShowDeleteModal(true);
+  };
 
-    if (!confirmed) return;
+  const confirmDelete = () => {
+    if (!product || deleting) return;
 
     setDeleting(true);
     setDeleteError("");
@@ -77,7 +74,6 @@ function ElectronicsDetails() {
         if (!res.ok) {
           throw new Error("Unable to delete product. Please try again.");
         }
-
         return res.json();
       })
       .then((result) => {
@@ -86,9 +82,8 @@ function ElectronicsDetails() {
         }
 
         setSuccess("Delete request completed successfully.");
+        setShowDeleteModal(false);
 
-        // DummyJSON simulates deletion; it does not permanently
-        // remove the product from its original database.
         navigate("/Electronics", {
           state: {
             message:
@@ -98,397 +93,740 @@ function ElectronicsDetails() {
       })
       .catch((err) => {
         setDeleteError(err.message || "Unable to delete product.");
+        setShowDeleteModal(false);
       })
       .finally(() => {
         setDeleting(false);
       });
   };
 
-  // PRODUCT IMAGE
   const images =
     product && Array.isArray(product.images) && product.images.length > 0
       ? product.images
       : product && product.thumbnail
-        ? [product.thumbnail]
-        : [];
+      ? [product.thumbnail]
+      : [];
 
   const currentImage = images[imageIndex] || product?.thumbnail;
 
   return (
-    <div className="bg-light min-vh-100">
-      {/* PAGE HEADER */}
-      <section className="bg-white border-bottom">
-        <div className="container py-5">
-          <div className="row align-items-center g-4">
-            <div className="col-12 col-lg-8">
-              <span className="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-3">
-                <i className="fa-solid fa-laptop me-2"></i>
-                NEXORA / PRODUCT DETAILS
-              </span>
-
-              <h1 className="display-4 fw-bold mb-3">
-                Product <span className="text-primary">Details.</span>
-              </h1>
-
-              <p className="lead text-secondary mb-0">
-                Explore product information, pricing, availability and
-                specifications.
-              </p>
-            </div>
-
-            <div className="col-12 col-lg-4 text-lg-end">
+    <>
+      <div
+        style={{
+          background: "var(--gyg-bg, #f7f9fc)",
+          minHeight: "100vh",
+          padding: "40px 0 70px",
+        }}
+      >
+        <div className="app-container">
+          {/* Breadcrumb Navigation */}
+          <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+            <div
+              className="d-flex align-items-center gap-2"
+              style={{
+                fontSize: "13px",
+                color: "var(--gyg-text-secondary)",
+              }}
+            >
+              <Link
+                to="/"
+                style={{ color: "var(--gyg-navy)", fontWeight: 600 }}
+              >
+                Home
+              </Link>
+              <i
+                className="fa-solid fa-chevron-right"
+                style={{
+                  fontSize: "10px",
+                  color: "var(--gyg-text-muted)",
+                }}
+              ></i>
               <Link
                 to="/Electronics"
-                className="btn btn-outline-dark rounded-pill px-4 py-2"
+                style={{ color: "var(--gyg-navy)", fontWeight: 600 }}
               >
-                <i className="fa-solid fa-arrow-left me-2"></i>
-                Back to Collection
+                Electronics
               </Link>
+              <i
+                className="fa-solid fa-chevron-right"
+                style={{
+                  fontSize: "10px",
+                  color: "var(--gyg-text-muted)",
+                }}
+              ></i>
+              <span
+                style={{ color: "var(--gyg-coral)", fontWeight: 700 }}
+              >
+                {product?.title || "Product Details"}
+              </span>
             </div>
-          </div>
-        </div>
-      </section>
 
-      <main className="container py-5">
-        {/* LOADING */}
-        {loading && (
-          <div className="card border-0 shadow-sm">
-            <div className="card-body text-center py-5">
-              <div className="spinner-border text-primary" role="status">
-                <span className="visually-hidden">Loading...</span>
-              </div>
-              <p className="text-secondary mt-3 mb-0">
+            <Link
+              to="/Electronics"
+              className="gyg-btn-outline"
+              style={{ padding: "8px 16px", fontSize: "13px" }}
+            >
+              <i className="fa-solid fa-arrow-left"></i>
+              Back to Collection
+            </Link>
+          </div>
+
+          {/* Loading */}
+          {loading && (
+            <div className="gyg-card text-center py-5">
+              <div
+                className="spinner-border text-primary"
+                style={{ width: "2.5rem", height: "2.5rem" }}
+              ></div>
+              <p className="text-muted mt-3">
                 Loading product details...
               </p>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* API ERROR */}
-        {!loading && error && (
-          <div className="card border-0 shadow-sm">
-            <div className="card-body text-center p-4 p-md-5">
+          {/* Error */}
+          {!loading && error && (
+            <div className="gyg-card text-center p-5">
               <i className="fa-solid fa-triangle-exclamation text-danger fs-1 mb-3"></i>
-
-              <h3 className="fw-bold">Unable to Load Product</h3>
-
-              <p className="text-secondary">{error}</p>
-
-              <div className="d-flex flex-wrap justify-content-center gap-2">
+              <h4 style={{ fontWeight: 800, color: "var(--gyg-navy)" }}>
+                Unable to Load Product
+              </h4>
+              <p className="text-secondary mb-4">{error}</p>
+              <div className="d-flex justify-content-center gap-2">
                 <button
                   type="button"
-                  className="btn btn-primary"
+                  className="gyg-btn-primary"
                   onClick={fetchProduct}
                 >
-                  <i className="fa-solid fa-rotate-right me-2"></i>
-                  Try Again
+                  <i className="fa-solid fa-rotate-right"></i> Try Again
                 </button>
-
-                <Link to="/Electronics" className="btn btn-outline-secondary">
+                <Link to="/Electronics" className="gyg-btn-outline">
                   Back to Electronics
                 </Link>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* PRODUCT DETAILS */}
-        {!loading && !error && product && (
-          <>
-            {success && (
-              <div className="alert alert-success" role="alert">
-                {success}
-              </div>
-            )}
+          {/* Product Details Card */}
+          {!loading && !error && product && (
+            <>
+              {success && (
+                <div className="alert alert-success rounded-3 mb-3">
+                  <i className="fa-solid fa-circle-check me-2"></i>
+                  {success}
+                </div>
+              )}
 
-            {deleteError && (
-              <div className="alert alert-danger" role="alert">
-                <i className="fa-solid fa-circle-exclamation me-2"></i>
-                {deleteError}
-              </div>
-            )}
+              {deleteError && (
+                <div className="alert alert-danger rounded-3 mb-3">
+                  <i className="fa-solid fa-circle-exclamation me-2"></i>
+                  {deleteError}
+                </div>
+              )}
 
-            <div className="card border-0 shadow-sm overflow-hidden">
-              <div className="row g-0">
-                {/* PRODUCT IMAGE */}
-                <div className="col-12 col-lg-5">
-                  <div className="bg-white h-100 p-3 p-md-4">
-                    <div className="bg-light rounded-4 d-flex align-items-center justify-content-center p-3">
-                      {!imageError && currentImage ? (
-                        <img
-                          src={currentImage}
-                          alt={product.title}
-                          className="img-fluid"
+              <div
+                className="gyg-card overflow-hidden"
+                style={{ borderRadius: "24px" }}
+              >
+                <div className="row g-0">
+                  {/* Media Showcase */}
+                  <div
+                    className="col-12 col-lg-5 border-end"
+                    style={{ borderColor: "var(--gyg-border)" }}
+                  >
+                    <div className="p-4 p-md-5 d-flex flex-column h-100">
+                      <div
+                        className="rounded-4 d-flex align-items-center justify-content-center position-relative mb-3"
+                        style={{
+                          background: "#ffffff",
+                          border: "1px solid var(--gyg-border-subtle)",
+                          height: "360px",
+                          overflow: "hidden",
+                        }}
+                      >
+                        {!imageError && currentImage ? (
+                          <img
+                            src={currentImage}
+                            alt={product.title}
+                            style={{
+                              maxHeight: "90%",
+                              maxWidth: "90%",
+                              objectFit: "contain",
+                            }}
+                            onError={() => setImageError(true)}
+                          />
+                        ) : (
+                          <div className="text-center text-muted">
+                            <i className="fa-solid fa-image fs-1 mb-2"></i>
+                            <div>Image unavailable</div>
+                          </div>
+                        )}
+
+                        <span
+                          className="gyg-pill gyg-pill-neutral position-absolute top-0 start-0 m-3"
                           style={{
-                            height: "380px",
-                            width: "100%",
-                            objectFit: "contain",
+                            fontSize: "11px",
+                            background: "rgba(255,255,255,0.9)",
                           }}
-                          onError={() => setImageError(true)}
-                        />
-                      ) : (
-                        <div
-                          className="d-flex flex-column align-items-center justify-content-center text-secondary"
-                          style={{ height: "380px" }}
                         >
-                          <i className="fa-solid fa-image fs-1 mb-3"></i>
-                          <span>Image unavailable</span>
+                          {product.category}
+                        </span>
+
+                        {product.discountPercentage && (
+                          <span
+                            className="gyg-pill gyg-pill-coral position-absolute top-0 end-0 m-3"
+                            style={{ fontSize: "11px" }}
+                          >
+                            -{Math.round(product.discountPercentage)}% OFF
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Thumbnail Selector */}
+                      {images.length > 1 && (
+                        <div className="d-flex flex-wrap gap-2 justify-content-center">
+                          {images.map((img, index) => (
+                            <button
+                              type="button"
+                              key={img + index}
+                              className="btn p-1 rounded-3"
+                              style={{
+                                border:
+                                  imageIndex === index
+                                    ? "2px solid var(--gyg-coral)"
+                                    : "1px solid var(--gyg-border)",
+                                width: "56px",
+                                height: "56px",
+                                background: "#ffffff",
+                                overflow: "hidden",
+                              }}
+                              onClick={() => {
+                                setImageIndex(index);
+                                setImageError(false);
+                              }}
+                            >
+                              <img
+                                src={img}
+                                alt={`Thumbnail ${index + 1}`}
+                                style={{
+                                  width: "100%",
+                                  height: "100%",
+                                  objectFit: "contain",
+                                }}
+                              />
+                            </button>
+                          ))}
                         </div>
                       )}
                     </div>
-
-                    {images.length > 1 && (
-                      <div className="d-flex flex-wrap gap-2 mt-3">
-                        {images.map((img, index) => (
-                          <button
-                            type="button"
-                            key={img + index}
-                            className={`btn border p-1 ${
-                              imageIndex === index
-                                ? "border-primary border-2"
-                                : "border-secondary-subtle"
-                            }`}
-                            onClick={() => {
-                              setImageIndex(index);
-                              setImageError(false);
-                            }}
-                            aria-label={"Show product image " + (index + 1)}
-                          >
-                            <img
-                              src={img}
-                              alt=""
-                              style={{
-                                width: "55px",
-                                height: "55px",
-                                objectFit: "contain",
-                              }}
-                              onError={(e) => {
-                                e.currentTarget.style.visibility = "hidden";
-                              }}
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="mt-3">
-                      <span className="badge bg-primary-subtle text-primary text-wrap">
-                        {product.category}
-                      </span>
-                    </div>
                   </div>
-                </div>
 
-                {/* PRODUCT INFORMATION */}
-                <div className="col-12 col-lg-7">
-                  <div className="card-body p-4 p-md-5">
-                    <span className="text-secondary small fw-bold">
-                      PRODUCT INFORMATION
-                    </span>
+                  {/* Information Details */}
+                  <div className="col-12 col-lg-7">
+                    <div className="p-4 p-md-5 d-flex flex-column h-100">
+                      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <span
+                          className="gyg-pill gyg-pill-coral py-0 px-2"
+                          style={{ fontSize: "11px" }}
+                        >
+                          {product.brand || "Electronics"}
+                        </span>
 
-                    <h2 className="display-6 fw-bold mt-2 mb-3">
-                      {product.title}
-                    </h2>
-
-                    <p className="text-secondary">
-                      Brand: <strong className="text-dark">{product.brand || "N/A"}</strong>
-                    </p>
-
-                    <div className="d-flex flex-wrap gap-2 mb-4">
-                      <span className="badge text-bg-warning p-2">
-                        <i className="fa-solid fa-star me-2"></i>
-                        {product.rating ?? "N/A"} Rating
-                      </span>
-
-                      <span
-                        className={`badge p-2 ${
-                          product.stock > 0
-                            ? "text-bg-success"
-                            : "text-bg-danger"
-                        }`}
-                      >
-                        <i className="fa-solid fa-circle-check me-2"></i>
-                        {product.availabilityStatus ||
-                          (product.stock > 0 ? "In Stock" : "Out of Stock")}
-                      </span>
-                    </div>
-
-                    <div className="border-bottom pb-4 mb-4">
-                      <div className="text-secondary small mb-1">
-                        Current Price
+                        <div
+                          className="gyg-rating"
+                          style={{
+                            fontSize: "14px",
+                            background: "var(--gyg-surface-subtle)",
+                            padding: "5px 12px",
+                            borderRadius: "9999px",
+                          }}
+                        >
+                          <i className="fa-solid fa-star"></i>
+                          <strong style={{ color: "var(--gyg-navy)" }}>
+                            {product.rating}
+                          </strong>
+                          <span className="gyg-rating-count">
+                            (Verified rating)
+                          </span>
+                        </div>
                       </div>
 
-                      <h2 className="text-primary fw-bold mb-1">
-                        ₹{Math.round(Number(product.price) * 85).toLocaleString("en-IN")}
+                      <h2
+                        style={{
+                          fontSize: "clamp(24px, 3.2vw, 34px)",
+                          fontWeight: 800,
+                          color: "var(--gyg-navy)",
+                          letterSpacing: "-0.03em",
+                          margin: "6px 0 16px",
+                        }}
+                      >
+                        {product.title}
                       </h2>
 
-                      <p className="text-success small mb-0">
-                        {product.discountPercentage ?? 0}% discount available
+                      {/* Price banner */}
+                      <div
+                        className="p-3 rounded-3 mb-4 d-flex align-items-baseline gap-3"
+                        style={{
+                          background: "var(--gyg-surface-subtle, #f1f4f8)",
+                        }}
+                      >
+                        <div>
+                          <span className="gyg-price-label">Price</span>
+                          <div
+                            style={{
+                              fontSize: "28px",
+                              fontWeight: 800,
+                              color: "var(--gyg-coral)",
+                            }}
+                          >
+                            ${Number(product.price).toFixed(2)}
+                          </div>
+                        </div>
+
+                        {product.discountPercentage && (
+                          <div
+                            style={{
+                              color: "var(--gyg-text-muted)",
+                              fontSize: "13px",
+                            }}
+                          >
+                            Regular price:{" "}
+                            <del>
+                              $
+                              {(
+                                product.price /
+                                (1 - product.discountPercentage / 100)
+                              ).toFixed(2)}
+                            </del>
+                          </div>
+                        )}
+                      </div>
+
+                      <p
+                        style={{
+                          color: "var(--gyg-text-secondary)",
+                          fontSize: "15px",
+                          lineHeight: 1.7,
+                          marginBottom: "24px",
+                        }}
+                      >
+                        {product.description}
                       </p>
 
-                      <small className="text-secondary">
-                        Approximate INR conversion using ₹85 per USD; not a
-                        live exchange rate.
-                      </small>
-                    </div>
-
-                    <h5 className="fw-bold">Description</h5>
-
-                    <p className="text-secondary mb-4">
-                      {product.description || "No description available."}
-                    </p>
-
-                    {/* PRODUCT STATS */}
-                    <div className="row g-3 mb-4">
-                      <div className="col-6 col-md-4">
-                        <div className="bg-light rounded-3 p-3 h-100">
-                          <small className="text-secondary d-block">
-                            STOCK
-                          </small>
-                          <h5 className="fw-bold mt-2 mb-0">
-                            {product.stock ?? "N/A"}
-                          </h5>
+                      {/* Specs Grid */}
+                      <div className="row g-2 mb-4">
+                        <div className="col-6 col-sm-4">
+                          <div
+                            className="p-2 border rounded-2"
+                            style={{ borderColor: "var(--gyg-border)" }}
+                          >
+                            <small
+                              style={{
+                                color: "var(--gyg-text-muted)",
+                                fontSize: "11px",
+                                fontWeight: 700,
+                              }}
+                            >
+                              STOCK
+                            </small>
+                            <div
+                              style={{
+                                fontWeight: 600,
+                                fontSize: "13px",
+                                color: "var(--gyg-navy)",
+                              }}
+                            >
+                              {product.stock || 0} in stock
+                            </div>
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="col-6 col-md-4">
-                        <div className="bg-light rounded-3 p-3 h-100">
-                          <small className="text-secondary d-block">
-                            MIN ORDER
-                          </small>
-                          <h5 className="fw-bold mt-2 mb-0">
-                            {product.minimumOrderQuantity ?? "N/A"}
-                          </h5>
+                        <div className="col-6 col-sm-4">
+                          <div
+                            className="p-2 border rounded-2"
+                            style={{ borderColor: "var(--gyg-border)" }}
+                          >
+                            <small
+                              style={{
+                                color: "var(--gyg-text-muted)",
+                                fontSize: "11px",
+                                fontWeight: 700,
+                              }}
+                            >
+                              WARRANTY
+                            </small>
+                            <div
+                              style={{
+                                fontWeight: 600,
+                                fontSize: "13px",
+                                color: "var(--gyg-navy)",
+                              }}
+                            >
+                              {product.warrantyInformation || "1 Year"}
+                            </div>
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="col-12 col-md-4">
-                        <div className="bg-light rounded-3 p-3 h-100">
-                          <small className="text-secondary d-block">
-                            SKU
-                          </small>
-                          <div className="fw-bold mt-2 text-break">
-                            {product.sku || "N/A"}
+                        <div className="col-6 col-sm-4">
+                          <div
+                            className="p-2 border rounded-2"
+                            style={{ borderColor: "var(--gyg-border)" }}
+                          >
+                            <small
+                              style={{
+                                color: "var(--gyg-text-muted)",
+                                fontSize: "11px",
+                                fontWeight: 700,
+                              }}
+                            >
+                              SHIPPING
+                            </small>
+                            <div
+                              style={{
+                                fontWeight: 600,
+                                fontSize: "13px",
+                                color: "var(--gyg-navy)",
+                              }}
+                            >
+                              {product.shippingInformation || "Free Shipping"}
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
 
-                    {/* SHIPPING AND WARRANTY */}
-                    <div className="border rounded-3 p-3 mb-4">
-                      <div className="d-flex gap-3 mb-3">
-                        <i className="fa-solid fa-truck text-primary fs-5"></i>
-                        <div>
-                          <div className="fw-semibold">Shipping</div>
-                          <small className="text-secondary">
-                            {product.shippingInformation || "Information unavailable"}
-                          </small>
-                        </div>
-                      </div>
-
-                      <div className="d-flex gap-3 mb-3">
-                        <i className="fa-solid fa-shield-halved text-primary fs-5"></i>
-                        <div>
-                          <div className="fw-semibold">Warranty</div>
-                          <small className="text-secondary">
-                            {product.warrantyInformation || "Information unavailable"}
-                          </small>
-                        </div>
-                      </div>
-
-                      <div className="d-flex gap-3">
-                        <i className="fa-solid fa-rotate-left text-primary fs-5"></i>
-                        <div>
-                          <div className="fw-semibold">Return Policy</div>
-                          <small className="text-secondary">
-                            {product.returnPolicy || "Information unavailable"}
-                          </small>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* ACTIONS */}
-                    <div className="d-flex flex-column flex-sm-row gap-2">
-                      <Link
-                        to="/Electronics"
-                        className="btn btn-dark px-4 py-3"
+                      {/* Action buttons */}
+                      <div
+                        className="mt-auto pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-3"
+                        style={{ borderColor: "var(--gyg-border)" }}
                       >
-                        <i className="fa-solid fa-arrow-left me-2"></i>
-                        Back to Collection
-                      </Link>
+                        <Link to="/Electronics" className="gyg-btn-outline">
+                          <i className="fa-solid fa-arrow-left"></i>
+                          Back to Collection
+                        </Link>
 
-                      <button
-                        type="button"
-                        className="btn btn-outline-danger px-4 py-3"
-                        onClick={handleDelete}
-                        disabled={deleting}
-                      >
-                        {deleting ? (
-                          <>
-                            <span className="spinner-border spinner-border-sm me-2"></span>
-                            Deleting...
-                          </>
-                        ) : (
-                          <>
-                            <i className="fa-solid fa-trash me-2"></i>
-                            Delete Product
-                          </>
-                        )}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={handleDelete}
+                          disabled={deleting}
+                          className="btn d-inline-flex align-items-center gap-2"
+                          style={{
+                            background: "#fff1f1",
+                            color: "#dc2626",
+                            border: "1px solid #fecaca",
+                            borderRadius: "9999px",
+                            fontWeight: 700,
+                            fontSize: "14px",
+                            padding: "10px 18px",
+                          }}
+                        >
+                          <i className="fa-regular fa-trash-can"></i>
+                          Delete Product
+                        </button>
+                      </div>
                     </div>
-
-                    <p className="text-secondary small mt-3 mb-0">
-                      Note: DummyJSON is a demo API. Deletion is simulated and
-                      may not persist after refreshing the page.
-                    </p>
                   </div>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* DELETE CONFIRMATION MODAL */}
+      {showDeleteModal && product && (
+        <div
+          className="electronics-delete-backdrop"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !deleting) {
+              setShowDeleteModal(false);
+            }
+          }}
+        >
+          <div
+            className="electronics-delete-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="electronics-delete-title"
+            aria-describedby="electronics-delete-description"
+          >
+            <div className="electronics-delete-content">
+              {/* Modal Header */}
+              <div className="electronics-delete-header">
+                <div className="electronics-delete-icon">
+                  <i className="fa-solid fa-trash-can"></i>
+                </div>
+
+                <button
+                  type="button"
+                  className="electronics-delete-close"
+                  aria-label="Close"
+                  disabled={deleting}
+                  onClick={() => setShowDeleteModal(false)}
+                >
+                  <i className="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+
+              {/* Modal Body */}
+              <div className="electronics-delete-body">
+                <h5 id="electronics-delete-title">Delete Product?</h5>
+
+                <p
+                  id="electronics-delete-description"
+                  className="electronics-delete-message"
+                >
+                  Are you sure you want to delete this product?
+                </p>
+
+                <p className="electronics-delete-name">
+                  "{product.title}"
+                </p>
+
+                <p className="electronics-delete-warning">
+                  This action cannot be undone.
+                </p>
+
+                <div className="electronics-delete-actions">
+                  <button
+                    type="button"
+                    className="electronics-cancel-btn"
+                    disabled={deleting}
+                    onClick={() => setShowDeleteModal(false)}
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="button"
+                    className="electronics-confirm-btn"
+                    onClick={confirmDelete}
+                    disabled={deleting}
+                  >
+                    {deleting ? (
+                      <span className="spinner-border spinner-border-sm"></span>
+                    ) : (
+                      <i className="fa-solid fa-trash-can"></i>
+                    )}
+                    {deleting ? "Deleting..." : "Delete Product"}
+                  </button>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      )}
 
-            {/* BOTTOM INFORMATION */}
-            <div className="row g-3 mt-3">
-              <div className="col-12 col-md-4">
-                <div className="card border-0 shadow-sm h-100">
-                  <div className="card-body p-4">
-                    <i className="fa-solid fa-box-open text-primary fs-3 mb-3"></i>
-                    <h5 className="fw-bold">Product Availability</h5>
-                    <p className="text-secondary small mb-0">
-                      Review stock and availability information from the API.
-                    </p>
-                  </div>
-                </div>
-              </div>
+      {/* MODAL CSS */}
+      <style>{`
+        .electronics-delete-backdrop {
+          position: fixed;
+          inset: 0;
+          z-index: 2000;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+          background: rgba(15, 23, 42, 0.58);
+          backdrop-filter: blur(4px);
+          -webkit-backdrop-filter: blur(4px);
+          animation: electronicsBackdropIn 0.2s ease;
+        }
 
-              <div className="col-12 col-md-4">
-                <div className="card border-0 shadow-sm h-100">
-                  <div className="card-body p-4">
-                    <i className="fa-solid fa-truck-fast text-primary fs-3 mb-3"></i>
-                    <h5 className="fw-bold">Shipping Details</h5>
-                    <p className="text-secondary small mb-0">
-                      View the shipping information provided for this product.
-                    </p>
-                  </div>
-                </div>
-              </div>
+        .electronics-delete-dialog {
+          width: 100%;
+          max-width: 420px;
+          margin: auto;
+          animation: electronicsModalIn 0.22s ease;
+        }
 
-              <div className="col-12 col-md-4">
-                <div className="card border-0 shadow-sm h-100">
-                  <div className="card-body p-4">
-                    <i className="fa-solid fa-circle-info text-primary fs-3 mb-3"></i>
-                    <h5 className="fw-bold">Product Information</h5>
-                    <p className="text-secondary small mb-0">
-                      Check brand, price, rating, warranty and other available
-                      information.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </>
-        )}
-      </main>
-    </div>
+        .electronics-delete-content {
+          width: 100%;
+          overflow: hidden;
+          box-sizing: border-box;
+          background: #ffffff;
+          border: 1px solid #e8edf4;
+          border-radius: 20px;
+          box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24);
+        }
+
+        .electronics-delete-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          padding: 22px 22px 0;
+          box-sizing: border-box;
+        }
+
+        .electronics-delete-icon {
+          width: 50px;
+          height: 50px;
+          min-width: 50px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 15px;
+          background: #fff1f2;
+          color: #dc2626;
+          font-size: 21px;
+        }
+
+        .electronics-delete-close {
+          width: 36px;
+          height: 36px;
+          min-width: 36px;
+          padding: 0;
+          margin: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid #e2e8f0;
+          border-radius: 50%;
+          background: #f8fafc;
+          color: #64748b;
+          font-size: 19px;
+          line-height: 1;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+
+        .electronics-delete-close:hover:not(:disabled) {
+          background: #fee2e2;
+          border-color: #fecaca;
+          color: #dc2626;
+          transform: rotate(90deg);
+        }
+
+        .electronics-delete-close:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        .electronics-delete-body {
+          padding: 22px 24px 26px;
+          text-align: center;
+        }
+
+        .electronics-delete-body h5 {
+          margin: 0 0 12px;
+          color: #1a2b49;
+          font-size: 23px;
+          font-weight: 800;
+          line-height: 1.3;
+        }
+
+        .electronics-delete-message {
+          margin: 0 0 5px;
+          color: #64748b;
+          font-size: 14px;
+          line-height: 1.6;
+        }
+
+        .electronics-delete-name {
+          margin: 0 0 12px;
+          color: #1a2b49;
+          font-size: 15px;
+          font-weight: 700;
+          overflow-wrap: anywhere;
+        }
+
+        .electronics-delete-warning {
+          margin: 0 0 24px;
+          color: #94a3b8;
+          font-size: 12px;
+        }
+
+        .electronics-delete-actions {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+
+        .electronics-delete-actions button {
+          min-height: 44px;
+          padding: 10px 20px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          border-radius: 10px;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+
+        .electronics-cancel-btn {
+          color: #475569;
+          background: #ffffff;
+          border: 1px solid #dbe2ea;
+        }
+
+        .electronics-cancel-btn:hover:not(:disabled) {
+          background: #f1f5f9;
+        }
+
+        .electronics-confirm-btn {
+          color: #ffffff;
+          background: #dc2626;
+          border: 1px solid #dc2626;
+        }
+
+        .electronics-confirm-btn:hover:not(:disabled) {
+          background: #b91c1c;
+          border-color: #b91c1c;
+        }
+
+        .electronics-delete-actions button:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
+        @keyframes electronicsBackdropIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        @keyframes electronicsModalIn {
+          from {
+            opacity: 0;
+            transform: translateY(12px) scale(0.97);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+
+        @media (max-width: 400px) {
+          .electronics-delete-header {
+            padding: 18px 18px 0;
+          }
+
+          .electronics-delete-body {
+            padding: 20px 18px 22px;
+          }
+
+          .electronics-delete-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+          }
+
+          .electronics-delete-actions button {
+            width: 100%;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .electronics-delete-backdrop,
+          .electronics-delete-dialog {
+            animation: none;
+          }
+        }
+      `}</style>
+    </>
   );
 }
 
